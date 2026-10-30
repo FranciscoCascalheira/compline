@@ -675,34 +675,90 @@ def vuln_keys(grype):
     return keys
 
 
-def diff_report(old, new, answers_path=None):
+def release_diff(old, new, answers_path=None):
+    """Everything that changed between two evidence bundles; diff and review render it."""
     (mo, do), (mn, dn) = load(old), load(new)
     co, cn = component_versions(do['sbom']), component_versions(dn['sbom'])
-    added = sorted(k for k in cn if k not in co)
-    removed = sorted(k for k in co if k not in cn)
-    changed = sorted(k for k in cn if k in co and cn[k] != co[k])
     vo, vn = vuln_keys(do['grype']), vuln_keys(dn['grype'])
     ao, an = build_annex(old, answers_path), build_annex(new, answers_path)
     texts = lambda annex: {c['key']: (it['id'], c['text']) for it in annex['items'] for c in it['claims']}
     to, tn = texts(ao), texts(an)
-    claims = [(tn[k][0], k, to[k][1], tn[k][1]) for k in tn if k in to and to[k][1] != tn[k][1]]
-    v = lambda m: f"{m['target']['name']} {m['target']['version']} ({m['target']['commit'][:12]})"
-    out = [f'# What changed between {v(mo)} and {v(mn)}', '',
+    return {
+        'mo': mo, 'mn': mn, 'co': co, 'cn': cn, 'vo': vo, 'vn': vn, 'annex': an,
+        'added': sorted(k for k in cn if k not in co),
+        'removed': sorted(k for k in co if k not in cn),
+        'changed': sorted(k for k in cn if k in co and cn[k] != co[k]),
+        'new_v': sorted(vn.keys() - vo.keys()), 'gone_v': sorted(vo.keys() - vn.keys()), 'kept_v': sorted(vn.keys() & vo.keys()),
+        'claims': sorted((tn[k][0], k, to[k][1], tn[k][1]) for k in tn if k in to and to[k][1] != tn[k][1]),
+    }
+
+
+def release_name(m):
+    return f"{m['target']['name']} {m['target']['version']} ({m['target']['commit'][:12]})"
+
+
+def diff_report(old, new, answers_path=None):
+    r = release_diff(old, new, answers_path)
+    mo, mn, co, cn, vo, vn = r['mo'], r['mn'], r['co'], r['cn'], r['vo'], r['vn']
+    added, removed, changed, claims = r['added'], r['removed'], r['changed'], r['claims']
+    out = [f'# What changed between {release_name(mo)} and {release_name(mn)}', '',
            f"Old evidence manifest sha256:{mo['sha256'][:12]}, new evidence manifest sha256:{mn['sha256'][:12]}. "
            'Keep both annexes and this diff: together they are the audit trail.', '',
            f'## Components: {len(added)} added, {len(removed)} removed, {len(changed)} changed version', '']
     out += [f"- added {k} {', '.join(sorted(cn[k]))}" for k in added]
     out += [f"- removed {k} {', '.join(sorted(co[k]))}" for k in removed]
     out += [f"- changed {k}: {', '.join(sorted(co[k]))} -> {', '.join(sorted(cn[k]))}" for k in changed]
-    new_v, gone_v, kept_v = sorted(vn.keys() - vo.keys()), sorted(vo.keys() - vn.keys()), sorted(vn.keys() & vo.keys())
+    new_v, gone_v, kept_v = r['new_v'], r['gone_v'], r['kept_v']
     out += ['', f'## Vulnerabilities: {len(new_v)} new, {len(gone_v)} resolved, {len(kept_v)} still present', '']
     out += [f"- new {i} in {p} {', '.join(sorted(vn[(i, p)]))}" for i, p in new_v]
     out += [f"- resolved {i} in {p} {', '.join(sorted(vo[(i, p)]))}" for i, p in gone_v]
     out += [f"- still present {i} in {p}: {', '.join(sorted(vo[(i, p)]))} -> {', '.join(sorted(vn[(i, p)]))}" for i, p in kept_v]
     out += ['', f'## Technical file claims: {len(claims)} changed', '']
-    for item, key, before, after in sorted(claims):
+    for item, key, before, after in claims:
         out += [f'- {item} {key}', f'  - before: {before}', f'  - after: {after}']
     return '\n'.join(out) + '\n'
+
+
+SEVERITY = {'critical': 0, 'high': 1, 'medium': 2, 'low': 3}
+
+
+def review_comment(old, new, answers_path=None, top=5):
+    """Pull request comment: what this change does to the technical file, and what the engineer must look at."""
+    r = release_diff(old, new, answers_path)
+    sev = lambda key: min(SEVERITY.get(v.split()[-1], 4) for v in r['vn'][key])
+    new_v = sorted(r['new_v'], key=lambda k: (sev(k), k))
+    pending = [c['text'] for it in r['annex']['items'] for c in it['claims'] if c['status'] == 'pending']
+    out = [f"## Compline: technical file check for {release_name(r['mn'])}", '',
+           f"Compared with {release_name(r['mo'])}. Status: **engineer review required**, "
+           f"{len(r['claims'])} statements of the Annex VII file change with this pull request.", '',
+           '| | |', '| --- | --- |',
+           f"| Components | {len(r['added'])} added, {len(r['removed'])} removed, {len(r['changed'])} changed version |",
+           f"| Vulnerabilities | {len(r['new_v'])} new, {len(r['gone_v'])} resolved, {len(r['kept_v'])} still present |",
+           f"| Technical file | {len(r['claims'])} statements changed, {len(pending)} questions still open |", '']
+    if new_v:
+        out += [f'**New vulnerabilities** (most severe first, {min(top, len(new_v))} of {len(new_v)}):', '']
+        out += [f"- {i} in {p} {', '.join(sorted(r['vn'][(i, p)]))}" for i, p in new_v[:top]]
+        out += ['']
+    if r['claims']:
+        out += ['**Statements to review:**', '']
+        out += [f'- {item} {key}: {after}' for item, key, _, after in r['claims'][:top]]
+        out += ['']
+    if pending:
+        out += [f'**Open questions** ({min(top, len(pending))} of {len(pending)}):', '']
+        out += [f'- {p}' for p in pending[:top]]
+        out += ['']
+    out += [f"Evidence manifest sha256:{r['mn']['sha256'][:12]}. Compline drafts; the engineer reviews and signs. "
+            'Not a conformity assessment.']
+    return '\n'.join(out) + '\n'
+
+
+def cmd_review(a):
+    comment = review_comment(a.old, a.new, a.answers)
+    if a.out:
+        Path(a.out).write_text(comment, encoding='utf8')
+        print(f'wrote {a.out}')
+    else:
+        print(comment, end='')
 
 
 def cmd_diff(a):
@@ -740,6 +796,12 @@ def main(argv=None):
     s.add_argument('--answers')
     s.add_argument('--out')
     s.set_defaults(func=cmd_diff)
+    s = sub.add_parser('review', help='pull request comment: what a change does to the technical file')
+    s.add_argument('old')
+    s.add_argument('new')
+    s.add_argument('--answers')
+    s.add_argument('--out')
+    s.set_defaults(func=cmd_review)
     a = p.parse_args(argv)
     a.func(a)
 

@@ -372,6 +372,19 @@ class Diff(unittest.TestCase):
         self.assertIn('## Vulnerabilities:', r.stdout)
 
 
+class Review(unittest.TestCase):
+    def test_the_comment_agrees_with_the_diff_and_lists_open_questions(self):
+        diff = cli('diff', OLD, NEW, '--answers', ANSWERS).stdout
+        r = cli('review', OLD, NEW, '--answers', ANSWERS)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        components = diff.split('## Components: ')[1].splitlines()[0]
+        claims = diff.split('## Technical file claims: ')[1].split()[0]
+        self.assertIn(f'| Components | {components} |', r.stdout)
+        self.assertIn(f'{claims} statements changed', r.stdout)
+        self.assertIn('engineer review required', r.stdout)
+        self.assertIn('PENDING (Q-', r.stdout)
+
+
 class Demo(unittest.TestCase):
     def test_demo_runs_offline_from_the_bundles_in_under_60_seconds(self):
         script = (HERE / 'demo.sh').read_text()
