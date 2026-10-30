@@ -328,8 +328,9 @@ def cmd_scan(a):
     raw = {'sbom': sbom, 'grype': vulns, 'kev': kev, 'repo': json.dumps({**repo_signals(a.target), 'firmware': firmware}, indent=1).encode()}
     semgrep = shutil.which(os.environ.get('SEMGREP_BIN', 'semgrep'))
     if semgrep:  # the team's own code, not only its components; optional, bundles without it stay valid
+        # ponytail: 2 jobs, semgrep-core crashed under memory pressure with the default; raise it on a bigger machine
         found = subprocess.run([semgrep, 'scan', '--config', CODE_RULES, '--json', '--metrics=off', '--quiet',
-                              '--disable-version-check', str(Path(a.target).resolve())], capture_output=True, env=env).stdout
+                                '--disable-version-check', '-j', '2', str(Path(a.target).resolve())], capture_output=True, env=env).stdout
         root = str(Path(a.target).resolve()) + '/'
         raw['code'] = found.replace(json.dumps(root)[1:-1].encode(), b'')  # paths relative to the repo, before hashing
     t3 = time.monotonic()

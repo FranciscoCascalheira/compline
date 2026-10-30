@@ -402,6 +402,21 @@ class CodeReview(unittest.TestCase):
         self.assertIn('not a confirmed defect', text)
 
 
+class Prototype(unittest.TestCase):
+    def test_an_uploaded_zip_cannot_write_outside_its_folder(self):
+        import io
+        import zipfile
+        sys.path.insert(0, str(HERE / 'prototype'))
+        import app
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as z:
+            z.writestr('../evil.txt', 'x')
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(ValueError):
+                app.unzip(buf.getvalue(), Path(d) / 'src')
+            self.assertFalse((Path(d) / 'evil.txt').exists())
+
+
 class Demo(unittest.TestCase):
     def test_demo_runs_offline_from_the_bundles_in_under_60_seconds(self):
         script = (HERE / 'demo.sh').read_text()
