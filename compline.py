@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -58,7 +59,8 @@ SECTIONS = {
     '7': 'EU declaration of conformity',
     '8': 'Software bill of materials',
 }
-ARTEFACTS = {'sbom': 'sbom.cdx.json', 'grype': 'grype.json', 'kev': 'kev.json', 'repo': 'repo.json'}
+ARTEFACTS = {'sbom': 'sbom.cdx.json', 'grype': 'grype.json', 'kev': 'kev.json', 'repo': 'repo.json', 'code': 'semgrep.json'}
+CODE_RULES = 'p/default'  # Semgrep's public default ruleset; recorded in the manifest
 # Process facts a repository shows and a binary does not (D9).
 SIGNALS = {
     'security-policy': ['SECURITY.md', '.github/SECURITY.md', 'docs/SECURITY.md'],
@@ -324,6 +326,13 @@ def cmd_scan(a):
     t2 = time.monotonic()
     kev = Path(a.kev).read_bytes() if a.kev else urllib.request.urlopen(KEV_URL, timeout=60).read()
     raw = {'sbom': sbom, 'grype': vulns, 'kev': kev, 'repo': json.dumps({**repo_signals(a.target), 'firmware': firmware}, indent=1).encode()}
+    semgrep = shutil.which(os.environ.get('SEMGREP_BIN', 'semgrep'))
+    if semgrep:  # the team's own code, not only its components; optional, bundles without it stay valid
+        found = subprocess.run([semgrep, 'scan', '--config', CODE_RULES, '--json', '--metrics=off', '--quiet',
+                              '--disable-version-check', str(Path(a.target).resolve())], capture_output=True, env=env).stdout
+        root = str(Path(a.target).resolve()) + '/'
+        raw['code'] = found.replace(json.dumps(root)[1:-1].encode(), b'')  # paths relative to the repo, before hashing
+    t3 = time.monotonic()
     for name, data in raw.items():
         try:
             json.loads(data)
@@ -336,7 +345,8 @@ def cmd_scan(a):
             'commit': git(a.target, 'rev-parse', 'HEAD') or 'unknown',
         },
         'scanned_at': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
-        'seconds': {'sbom': round(t1 - t0, 2), 'vulnerabilities': round(t2 - t1, 2)},
+        'seconds': {'sbom': round(t1 - t0, 2), 'vulnerabilities': round(t2 - t1, 2), **({'code': round(t3 - t2, 2)} if 'code' in raw else {})},
+        **({'code_rules': CODE_RULES} if 'code' in raw else {}),
         'kev_source': a.kev and Path(a.kev).name or KEV_URL,
         'artefacts': {k: {'file': ARTEFACTS[k], 'sha256': sha256(v)} for k, v in raw.items()},
     }
@@ -420,6 +430,27 @@ def ev(m, *keys):
     return [{'artefact': m['artefacts'][k]['file'], 'sha256': m['artefacts'][k]['sha256']} for k in keys]
 
 
+CODE_SEVERITY = {'ERROR': 'high', 'WARNING': 'medium', 'INFO': 'low'}
+
+
+def code_findings(code):
+    """Semgrep results, most severe first, as (severity, rule, path, line, message)."""
+    order = list(CODE_SEVERITY)
+    rs = sorted(code.get('results', []), key=lambda r: (order.index(r['extra'].get('severity', 'INFO')) if r['extra'].get('severity') in order else 3, r['path'], r['start']['line']))
+    return [(CODE_SEVERITY.get(r['extra'].get('severity'), 'low'), r['check_id'].split('.')[-1], r['path'], r['start']['line'],
+             ' '.join(r['extra'].get('message', '').split()).split('. ')[0].rstrip('.') + '.') for r in rs]
+
+
+def code_text(m, code):
+    found = code_findings(code)
+    by = Counter(f[0] for f in found)
+    files = len(code.get('paths', {}).get('scanned', []))
+    sev = ', '.join(f'{by[s]} {s}' for s in ('high', 'medium', 'low') if by[s]) or 'none'
+    return (f"Static analysis of the source code: {len(found)} findings ({sev}) in {files} files scanned, "
+            f"by Semgrep {code.get('version', '')} with the {m.get('code_rules', CODE_RULES)} ruleset. "
+            'Each finding is for the engineer to confirm or dismiss; a finding is not a confirmed defect.')
+
+
 def scan_claims(m, d):
     """Claims the evidence bundle proves on its own. Wording says what the artefact shows and no more (D10)."""
     f = facts(d)
@@ -462,6 +493,8 @@ def scan_claims(m, d):
         ('6', 'repo.tests', f"Automated test code in the repository: {len(test_code)} files (for example {listed(test_code, 2)})." if test_code else 'No automated test code in the repository (looked in test/, tests/ and __tests__/).', ev(m, 'repo')),
         ('8', 'scan.sbom-on-request', f"The SBOM is available in CycloneDX JSON ({f['components']} components) and `compline scan` regenerates it for every release.", ev(m, 'sbom')),
     ]
+    if 'code' in d:
+        claims.append(('2a', 'scan.code', code_text(m, d['code']), ev(m, 'code')))
     firmware = d['repo'].get('firmware')  # absent in bundles scanned before D14
     if firmware:
         pinned = [c for c in firmware if c['resolved']]
@@ -728,13 +761,20 @@ def review_comment(old, new, answers_path=None, top=5):
     sev = lambda key: min(SEVERITY.get(v.split()[-1], 4) for v in r['vn'][key])
     new_v = sorted(r['new_v'], key=lambda k: (sev(k), k))
     pending = [c['text'] for it in r['annex']['items'] for c in it['claims'] if c['status'] == 'pending']
+    code = load(new)[1].get('code')
+    found = code_findings(code) if code else []
     out = [f"## Compline: technical file check for {release_name(r['mn'])}", '',
            f"Compared with {release_name(r['mo'])}. Status: **engineer review required**, "
            f"{len(r['claims'])} statements of the Annex VII file change with this pull request.", '',
            '| | |', '| --- | --- |',
            f"| Components | {len(r['added'])} added, {len(r['removed'])} removed, {len(r['changed'])} changed version |",
            f"| Vulnerabilities | {len(r['new_v'])} new, {len(r['gone_v'])} resolved, {len(r['kept_v'])} still present |",
+           *([f"| Code review | {len(found)} findings: " + ', '.join(f'{n} {s}' for s, n in sorted(Counter(f[0] for f in found).items(), key=lambda x: list(CODE_SEVERITY.values()).index(x[0]))) + ' |'] if code else []),
            f"| Technical file | {len(r['claims'])} statements changed, {len(pending)} questions still open |", '']
+    if found:
+        out += [f'**Code review findings** (most severe first, {min(top, len(found))} of {len(found)}):', '']
+        out += [f'- {sev} `{path}:{line}` {rule}: {msg}' for sev, rule, path, line, msg in found[:top]]
+        out += ['']
     if new_v:
         out += [f'**New vulnerabilities** (most severe first, {min(top, len(new_v))} of {len(new_v)}):', '']
         out += [f"- {i} in {p} {', '.join(sorted(r['vn'][(i, p)]))}" for i, p in new_v[:top]]

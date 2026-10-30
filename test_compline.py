@@ -385,6 +385,23 @@ class Review(unittest.TestCase):
         self.assertIn('PENDING (Q-', r.stdout)
 
 
+class CodeReview(unittest.TestCase):
+    CODE = {'version': '1.0', 'paths': {'scanned': ['a.ts', 'b.ts']}, 'results': [
+        {'check_id': 'r.low-thing', 'path': 'b.ts', 'start': {'line': 9}, 'extra': {'severity': 'INFO', 'message': 'Minor. More detail.'}},
+        {'check_id': 'r.shell-injection', 'path': 'a.ts', 'start': {'line': 3}, 'extra': {'severity': 'ERROR', 'message': 'Untrusted input reaches a shell. Use env.'}},
+    ]}
+
+    def test_findings_come_most_severe_first_with_the_first_sentence_only(self):
+        found = compline.code_findings(self.CODE)
+        self.assertEqual(found[0], ('high', 'shell-injection', 'a.ts', 3, 'Untrusted input reaches a shell.'))
+        self.assertEqual(found[1][0], 'low')
+
+    def test_the_claim_counts_findings_and_says_they_are_not_confirmed_defects(self):
+        text = compline.code_text({'code_rules': 'p/default'}, self.CODE)
+        self.assertIn('2 findings (1 high, 1 low) in 2 files scanned', text)
+        self.assertIn('not a confirmed defect', text)
+
+
 class Demo(unittest.TestCase):
     def test_demo_runs_offline_from_the_bundles_in_under_60_seconds(self):
         script = (HERE / 'demo.sh').read_text()
