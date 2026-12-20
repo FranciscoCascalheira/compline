@@ -75,6 +75,8 @@ class Retrieve(unittest.TestCase):
 
 
     def test_a_question_about_shipped_components_reaches_every_shipped_package(self):
+        count = ask.retrieve('How many known vulnerabilities did the scan find, and how many are in components that ship?', RECORDS)
+        self.assertTrue(any(r['text'].startswith('Annex VII point 2b: 10 of the 18 matches') for r in count))
         for q in ('Which shipped components have known vulnerabilities, and which versions fix them?',
                   'Which shipped components have known vulnerabilities?'):
             text = ' '.join(r['text'] for r in ask.retrieve(q, RECORDS) if r['kind'] in ('vuln', 'claim'))
@@ -222,6 +224,27 @@ class LogRobustness(unittest.TestCase):
             self.assertEqual(ask.verify_log(log), 2)
             with self.assertRaises(SystemExit):
                 ask.append_log(log, {'question': 'c'})
+
+
+class Poke(unittest.TestCase):
+    def test_every_poke_edits_some_record_and_the_original_text_is_gone(self):
+        for item in compline.read_yaml(HERE / 'interview' / 'inspector-pokes.yaml')['questions']:
+            seen = ask.poke(RECORDS, item)
+            text = ' '.join(r['text'] for r in seen)
+            for old, new in item.get('replace', []):
+                self.assertIn(new, text, item['id'])
+            for gone in item.get('drop', []):
+                self.assertNotIn(gone, text, item['id'])
+                self.assertLess(len(seen), len(RECORDS))
+
+    def test_a_stale_poke_is_an_error(self):
+        with self.assertRaises(SystemExit):
+            ask.poke(RECORDS, {'id': 'X', 'replace': [['no such text anywhere', 'x']]})
+
+    def test_forbidden_terms_make_an_answer_wrong_and_saying_less_is_right_without_contains(self):
+        out = {'status': 'answered', 'text': 'It runs on a Raspberry Pi [R1].', 'cited': []}
+        self.assertEqual(ask.score({'forbid': ['Raspberry Pi']}, out), 'wrong')
+        self.assertEqual(ask.score({'forbid': ['x']}, {'status': 'abstained', 'text': 'NOT_IN_EVIDENCE', 'cited': []}), 'correct')
 
 
 class Eval(unittest.TestCase):

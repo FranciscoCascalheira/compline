@@ -115,7 +115,8 @@ def records(m, d, questions, answers):
 # ---------------------------------------------------------------- retrieve
 
 # The file says "runtime dependencies" where an inspector says "shipped"; one word each way is enough for this corpus.
-SYNONYMS = {'ship': 'runtime', 'shipped': 'runtime', 'ships': 'runtime', 'shipping': 'runtime'}
+SYNONYMS = {'ship': 'runtime', 'shipped': 'runtime', 'ships': 'runtime', 'shipping': 'runtime',
+            'matches': 'vulnerability', 'match': 'vulnerability'}  # the scan says 'matches' where an inspector says 'vulnerabilities'
 
 
 def singular(t):
@@ -488,18 +489,41 @@ def score(item, out):
         if out['status'] == 'abstained':
             return 'correct' if out.get('question_id') == item['pending'] else 'wrong'
         return 'correct' if any(f"PENDING ({item['pending']})" in r['text'] for r in out['cited']) else 'wrong'
-    if out['status'] == 'abstained':
-        return 'abstained wrongly'
+    if out['status'] == 'abstained':  # with nothing it must contain (a dropped record), saying less is right
+        return 'abstained wrongly' if item.get('contains') else 'correct'
+    if any(mentions(out['text'], f) for f in item.get('forbid', [])):
+        return 'wrong'
     has = all(mentions(out['text'], str(c)) for c in item.get('contains', []))
     kinds = all(any(r['kind'] == k for r in out['cited']) for k in item.get('cite_kinds', []))
     return 'correct' if has and kinds else 'wrong'
+
+
+def poke(recs, item):
+    """The records with an item's counterfactual edits (`replace`, `drop`) applied, in memory. An edit that matches no
+    record is an error: a stale poke would silently test nothing."""
+    for old, _ in item.get('replace', []):
+        if not any(old in r['text'] for r in recs):
+            compline.die(f"{item['id']}: no record contains {old!r}")
+    for gone in item.get('drop', []):
+        if not any(gone in r['text'] for r in recs):
+            compline.die(f"{item['id']}: no record contains {gone!r} to drop")
+    out = []
+    for r in recs:
+        if any(gone in r['text'] for gone in item.get('drop', [])):
+            continue
+        text = r['text']
+        for old, new in item.get('replace', []):
+            text = text.replace(old, new)
+        out.append({**r, 'text': text})
+    return out
 
 
 def run_eval(recs, questions, eval_file, runs=1, k=12):
     items = compline.read_yaml(eval_file)['questions']
     results = []
     for item in items:
-        outs = [answer(item['ask'], recs, questions, k=k) for _ in range(runs)]
+        seen = poke(recs, item) if item.get('replace') or item.get('drop') else recs
+        outs = [answer(item['ask'], seen, questions, k=k) for _ in range(runs)]
         results.append({'item': item, 'outs': outs, 'scores': [score(item, o) for o in outs]})
     return results
 
@@ -521,7 +545,8 @@ def render_eval(results, m, runs, k):
              '| # | Question | ' + ' | '.join(f'Run {i + 1}' for i in range(runs)) + ' |',
              '| --- | --- | ' + ' | '.join('---' for _ in range(runs)) + ' |']
     for r in results:
-        q = r['item']['ask'] + (' *(trap)*' if r['item'].get('abstain') else '')
+        q = r['item']['ask'] + (' *(trap)*' if r['item'].get('abstain') else '') + (
+            ' *(evidence changed)*' if r['item'].get('replace') or r['item'].get('drop') else '')
         lines.append(f"| {r['item']['id']} | {q} | " + ' | '.join(r['scores']) + ' |')
     lines += ['', '## Answers of the first run', '']
     for r in results:
