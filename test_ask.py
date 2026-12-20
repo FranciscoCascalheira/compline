@@ -114,6 +114,14 @@ class Check(unittest.TestCase):
                     'Shipped components\nfast-uri 3.1.6 ships with the product [R1].'):
             self.assertTrue(any('cites no record' in p for p in ask.check(bad, self.shown)), bad)
 
+    def test_review_probes(self):
+        self.assertTrue(ask.check('fast-uri 3.1.6 ships with the product [R1]. it is maintained upstream.', self.shown))
+        self.assertEqual(ask.check('fast-uri 3.1.6 ships with the product [R1 R2].', self.shown), [])
+        self.assertEqual(ask.settle('NOT_IN_EVIDENCE.'), 'NOT_IN_EVIDENCE')
+        for bad in ('fast-uri is being exploited [R1].', 'There is active exploitation of fast-uri [R1].',
+                    'fast-uri is actively-exploited [R1].', 'The product is considered secure [R1].'):
+            self.assertTrue(ask.check(bad, self.shown), bad)
+
     def test_forbidden_verdicts_are_refused(self):
         for bad in ('The product conforms to Annex I [R1].', 'It is compliant [R1].', 'fast-uri is actively exploited [R1].', 'The product is secure [R1].'):
             self.assertTrue(ask.check(bad, self.shown), bad)
@@ -202,6 +210,18 @@ class Log(unittest.TestCase):
             lines[1] = lines[1].replace('a1', 'a1 edited')
             log.write_text('\n'.join(lines) + '\n')
             self.assertEqual(ask.verify_log(log), 2)
+
+
+class LogRobustness(unittest.TestCase):
+    def test_a_garbled_line_is_reported_not_raised_and_a_broken_log_takes_no_more(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / 's.jsonl'
+            ask.append_log(log, {'question': 'a'})
+            ask.append_log(log, {'question': 'b'})
+            log.write_text(log.read_text().replace('"b"', '"b', 1))
+            self.assertEqual(ask.verify_log(log), 2)
+            with self.assertRaises(SystemExit):
+                ask.append_log(log, {'question': 'c'})
 
 
 class Eval(unittest.TestCase):

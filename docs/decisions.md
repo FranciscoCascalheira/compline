@@ -104,4 +104,6 @@ Refines D12. The direction comes from a conversation on 19/12/2026 with an engin
 - **`--log`** appends each question and answer to a hash chain (each line carries the hash of the one before); `--verify-log` names the first line changed, and `--render` gives the session as Markdown ending with the last hash, which is what the engineer signs.
 - **Measured, not claimed.** `interview/inspector-questions.yaml` holds inspector questions with what a correct answer must name, questions whose answer is PENDING, and traps whose answer is not in the evidence at all. `--eval` scores them with `ask.score`, not with a model.
 
+Two departures from the first design, both deliberate. No temperature is set: current models reject the parameter, so the evaluation runs each question three times and reports every run instead. The API backend uses the `anthropic` package and loads it only when `ANTHROPIC_API_KEY` is set; it is not in `requirements.txt`, and without it `ask` runs through the `claude` command line, so D5 holds for everything else.
+
 The technical file is still built only by `annex`, from artefacts and sourced answers. The model reads; it does not write. Without a model (no `claude` command and no `ANTHROPIC_API_KEY`) every other command works as before, and the tests and the demo replay recorded answers offline (`COMPLINE_REPLAY`).

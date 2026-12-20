@@ -100,6 +100,7 @@ Questions live in [`interview/questions.yaml`](interview/questions.yaml); [`inte
 - KEV membership is a public signal of exploitation, not the Article 14 test ([D10](docs/decisions.md)).
 - No language model writes any part of the file ([D12, D17](docs/decisions.md)). `compline ask` lets a model answer questions about the evidence, checked sentence by sentence.
 - `ask` retrieves records by words and identifiers (BM25), not by meaning; a question worded far from the records can miss one, and the answer then says less, not something false.
+- The checker reads digits and identifiers, not number words ("three") or claims in plain words; those rest on the prompt and on the engineer who reads the cited records.
 - `ask` does not see incidents, corrective actions or findings from other scanners (Snyk, Wiz) until they are imported into the bundle.
 
 ## Team

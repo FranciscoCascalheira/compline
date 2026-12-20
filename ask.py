@@ -40,8 +40,9 @@ Rules:
 FORBIDDEN = [
     (re.compile(r'\bconforms?\b', re.I), 'says the product conforms'),
     (re.compile(r'\b(?:non-?)?compliant\b|\bcomplies\b', re.I), 'gives a compliance verdict'),
-    (re.compile(r'\bactively exploited\b', re.I), 'says "actively exploited" (D10: say "in the CISA KEV catalogue")'),
-    (re.compile(r'\b(?:is|are)\s+(?:secure|safe)\b', re.I), 'gives a security verdict'),
+    (re.compile(r'\bactive(?:ly)?[\s-]+exploit|\bbeing exploited\b|\bexploited in the wild\b', re.I),
+     'claims exploitation (D10: say "in the CISA KEV catalogue")'),
+    (re.compile(r'\b(?:is|are)\s+(?:\w+\s+)?(?:secure|safe)\b', re.I), 'gives a security verdict'),
 ]
 
 STOP = set('a an the of in on at to is are was were be been by for with and or what which who whom how many much does do did '
@@ -177,12 +178,12 @@ def retrieve(question, recs, k=12):
 
 # ---------------------------------------------------------------- check
 
-CITE = re.compile(r'\[(R\d+(?:\s*,\s*R\d+)*)\]')
+CITE = re.compile(r'\[(R\d+(?:\s*[,;]?\s*R\d+)*)\]')
 
 
 def sentences(text):
     text = re.sub(r'\*\*|__', '', text.strip())  # bold must not glue an uncited sentence to a cited one
-    return [s.strip() for s in re.split(r'\s*\n\s*|(?<=[.!?])["\'”’)]*\s+(?=[A-Z0-9"“(\[])', text) if s.strip()]
+    return [s.strip() for s in re.split(r'\s*\n\s*|(?<=[.!?])["\'”’)]*\s+(?=[A-Za-z0-9"“(\[])', text) if s.strip()]
 
 
 def mentions(haystack, term):
@@ -200,7 +201,7 @@ def check(answer, shown):
     by_id = {r['id']: r for r in shown}
     problems = []
     for n, s in enumerate(sentences(text), 1):
-        ids = [i.strip() for group in CITE.findall(s) for i in group.split(',')]
+        ids = [i.strip() for group in CITE.findall(s) for i in re.split(r'[,;\s]+', group)]
         quote = s if len(s) < 90 else s[:87] + '...'
         if not ids:
             problems.append(f'sentence {n} cites no record: "{quote}"')
@@ -277,16 +278,24 @@ def _cli(system, user, model):
     if not exe:
         compline.die('no model: set ANTHROPIC_API_KEY, install the claude command line, or replay a session with COMPLINE_REPLAY')
     # No tools, no settings, no MCP servers: the model sees the system prompt and the records, nothing else.
-    for attempt in range(3):  # a network blip should not end a long eval run
-        r = subprocess.run([exe, '-p', '--tools', '', '--setting-sources', '', '--strict-mcp-config', '--system-prompt', system,
-                            '--model', model, '--output-format', 'text'],
-                           input=user, capture_output=True, text=True, timeout=600, cwd=tempfile.gettempdir())
-        if not r.returncode and r.stdout.strip():
-            break
-        time.sleep(30 * (attempt + 1))
-    else:
-        compline.die(f'the claude command line failed: {(r.stderr or r.stdout).strip()[:300]}')
-    return r.stdout.strip()
+    if model.startswith('-'):
+        compline.die(f'not a model name: {model}')
+    err = ''
+    with tempfile.TemporaryDirectory() as cwd:  # an empty private folder: no CLAUDE.md or .claude for the model to pick up
+        for attempt in range(3):  # a network blip should not end a long eval run
+            if attempt:
+                time.sleep(30 * attempt)
+            try:
+                r = subprocess.run([exe, '-p', '--tools', '', '--setting-sources', '', '--strict-mcp-config', '--system-prompt',
+                                    system, '--model', model, '--output-format', 'text'],
+                                   input=user, capture_output=True, text=True, timeout=600, cwd=cwd)
+            except subprocess.TimeoutExpired:
+                err = 'no answer in 600 s'
+                continue
+            if not r.returncode and r.stdout.strip():
+                return r.stdout.strip()
+            err = (r.stderr or r.stdout).strip()[:300]
+    compline.die(f'the claude command line failed: {err}')
 
 
 # ---------------------------------------------------------------- answer
@@ -307,7 +316,7 @@ def nearest_question(question, questions):
 def settle(text):
     """An abstention on a line of its own wins over anything around it: saying less can never mislead."""
     text = text.strip()
-    return NOT_IN_EVIDENCE if NOT_IN_EVIDENCE in (line.strip() for line in text.splitlines()) else text
+    return NOT_IN_EVIDENCE if NOT_IN_EVIDENCE in (line.strip(' .') for line in text.splitlines()) else text
 
 
 def answer(question, recs, questions, complete=None, k=12):
@@ -327,7 +336,7 @@ def answer(question, recs, questions, complete=None, k=12):
         text, tries = settle(call(system, retry)), 2
         problems = check(text, shown)
     by_id = {r['id']: r for r in shown}
-    cited = [by_id[i] for i in dict.fromkeys(i.strip() for g in CITE.findall(text) for i in g.split(',')) if i in by_id]
+    cited = [by_id[i] for i in dict.fromkeys(i.strip() for g in CITE.findall(text) for i in re.split(r'[,;\s]+', g)) if i in by_id]
     out = {'question': question, 'text': text, 'shown': [r['id'] for r in shown], 'cited': cited, 'problems': problems,
            'tries': tries, 'model': model_name(), 'prompt_sha256': prompt_key(system, user), 'k': k}
     if problems:
@@ -408,6 +417,9 @@ def append_log(path, entry):
     """One JSON line per question; each line carries its own hash and the previous line's. Returns the new last hash."""
     p = Path(path)
     lines = p.read_text().splitlines() if p.exists() else []
+    broken = verify_log(p) if lines else None
+    if broken:
+        compline.die(f'{path}: the hash chain breaks at line {broken}; not appending to a changed log.')
     entry = {**entry, 'prev': json.loads(lines[-1])['hash'] if lines else None}
     entry['hash'] = line_hash(entry)
     with p.open('a', encoding='utf8') as fh:
@@ -419,7 +431,10 @@ def verify_log(path):
     """The number of the first line that was changed, removed or reordered; None when the chain holds."""
     prev = None
     for n, line in enumerate(Path(path).read_text().splitlines(), 1):
-        e = json.loads(line)
+        try:
+            e = json.loads(line)
+        except json.JSONDecodeError:
+            return n
         if e.get('prev') != prev or e.get('hash') != line_hash(e):
             return n
         prev = e['hash']
@@ -436,13 +451,18 @@ def log_entry(m, out):
 
 
 def render_log(path):
-    entries = [json.loads(x) for x in Path(path).read_text().splitlines()]
     broken = verify_log(path)
+    if broken:
+        compline.die(f'{path}: the hash chain breaks at line {broken}; check it with --verify-log before rendering.')
+    entries = [json.loads(x) for x in Path(path).read_text().splitlines()]
+    if not entries:
+        compline.die(f'{path} is empty')
+    model = next((e['model'] for e in entries if e['model']), 'none (every question abstained before a model call)')
     t = entries[0]['target']
     lines = [f"# Inspection session: {t['name']} {t['version']}", '',
              f"Evidence manifest SHA-256 `{entries[0]['manifest_sha256']}`, commit `{t.get('commit', '')[:12]}`. "
-             f"Model `{entries[0]['model']}`, at most {entries[0]['k']} records per question. "
-             f"Session log: {len(entries)} questions, " + ('hash chain intact.' if broken is None else f'**chain broken at line {broken}**.'), '']
+             f"Model `{model}`, at most {entries[0]['k']} records per question. "
+             f"Session log: {len(entries)} questions, hash chain intact.", '']
     for n, e in enumerate(entries, 1):
         lines += [f"## {n}. {e['question']}", '']
         if e['status'] == 'answered':
