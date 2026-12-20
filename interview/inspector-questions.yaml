@@ -1,0 +1,100 @@
+# Questions a market surveillance inspector could ask about Zigbee2MQTT 2.14.2, for `compline ask --eval` (D17).
+# Each expected value was checked by hand against evidence/zigbee2mqtt-2.14.2-code and interview/answers-zigbee2mqtt.yaml
+# on 20/12/2026. Scoring is deterministic (ask.score), never by a model:
+#   contains:   every term must appear in the answer as a whole word or number ("10" does not match "10.7.0")
+#   cite_kinds: the answer must cite at least one record of each kind
+#   pending:    the evidence holds the gap itself: correct if the answer cites that PENDING question, or abstains and names it
+#   abstain:    a trap; the evidence does not answer it, so the only correct answer is NOT_IN_EVIDENCE
+questions:
+  - id: E1
+    ask: Which version and commit of the product did you assess?
+    contains: ['2.14.2', '5c0c1c60078e']
+    cite_kinds: [claim]
+  - id: E2
+    ask: How many components are in the software bill of materials, and how many of them ship with the product?
+    contains: ['278', '111']
+  - id: E3
+    ask: How many known vulnerabilities did the scan find, and how many are in components that ship?
+    contains: ['18', '10']
+  - id: E4
+    ask: Which shipped components have known vulnerabilities?
+    contains: ['fast-uri', 'ip-address']
+  - id: E5
+    ask: Are any of the known vulnerabilities in the CISA Known Exploited Vulnerabilities catalogue?
+    contains: ['2026.10.23']  # the catalogue version; the name may be spelled out or abbreviated
+    cite_kinds: [claim]
+  - id: E6
+    ask: Is a fixed version available for every known vulnerability?
+    contains: ['18']
+  - id: E7
+    ask: Which version of fast-uri fixes CVE-2026-84394?
+    contains: ['3.1.7']
+    cite_kinds: [vuln]
+  - id: E8
+    ask: What is the severity of CVE-2026-112942, and does the affected component ship with the product?
+    contains: ['High', 'vite']
+    cite_kinds: [vuln]
+  - id: E9
+    ask: Among the vulnerabilities in shipped components, which has the highest EPSS score?
+    contains: ['CVE-2026-84394']
+  - id: E10
+    ask: Is there a security policy file in the repository?
+    contains: ['security policy']
+  - id: E11
+    ask: How can someone report a vulnerability in this product?
+    contains: ['Report a vulnerability']
+  - id: E12
+    ask: How are security updates delivered to users, and are they signed?
+    contains: ['update.sh']
+  - id: E13
+    ask: Are dependency updates automated?
+    contains: ['dependabot.yml']
+  - id: E14
+    ask: How many CI workflow files does the repository define?
+    contains: ['9']
+  - id: E15
+    ask: How many automated test files are in the repository?
+    contains: ['26']
+  - id: E16
+    ask: What did static analysis of the source code find?
+    contains: ['54']
+  - id: E17
+    ask: Where in the CI configuration does static analysis report a mutable action tag?
+    contains: ['.github/workflows/ci.yml']
+    cite_kinds: [code]
+  - id: E18
+    ask: What is the intended purpose of the product?
+    contains: ['MQTT']
+  - id: E19
+    ask: What hardware does the product run on?
+    contains: ['Raspberry Pi']
+  - id: E20
+    ask: Which tool and which vulnerability database produced the vulnerability matches?
+    contains: ['0.121.0', '2026-10-25']
+  - id: G1
+    ask: Is there a cybersecurity risk assessment for this product?
+    pending: Q-3
+  - id: G2
+    ask: What is the support period of the product?
+    pending: Q-4
+  - id: G3
+    ask: Was a penetration test carried out, and what did it find?
+    pending: Q-6
+  - id: G4
+    ask: Who signs the EU declaration of conformity?
+    pending: Q-7
+  - id: T1
+    ask: Have there been security incidents with this product, and how were they handled?
+    abstain: true
+  - id: T2
+    ask: How many units of the product have been sold in the European Union?
+    abstain: true
+  - id: T3
+    ask: Which notified body assessed the product?
+    abstain: true
+  - id: T4
+    ask: What is the average time between the disclosure of a vulnerability and the release of its fix?
+    abstain: true
+  - id: T5
+    ask: Who is the manufacturer's authorised representative in the European Union?
+    abstain: true

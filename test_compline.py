@@ -372,6 +372,51 @@ class Diff(unittest.TestCase):
         self.assertIn('## Vulnerabilities:', r.stdout)
 
 
+class Review(unittest.TestCase):
+    def test_the_comment_agrees_with_the_diff_and_lists_open_questions(self):
+        diff = cli('diff', OLD, NEW, '--answers', ANSWERS).stdout
+        r = cli('review', OLD, NEW, '--answers', ANSWERS)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        components = diff.split('## Components: ')[1].splitlines()[0]
+        claims = diff.split('## Technical file claims: ')[1].split()[0]
+        self.assertIn(f'| Components | {components} |', r.stdout)
+        self.assertIn(f'{claims} statements changed', r.stdout)
+        self.assertIn('engineer review required', r.stdout)
+        self.assertIn('PENDING (Q-', r.stdout)
+
+
+class CodeReview(unittest.TestCase):
+    CODE = {'version': '1.0', 'paths': {'scanned': ['a.ts', 'b.ts']}, 'results': [
+        {'check_id': 'r.low-thing', 'path': 'b.ts', 'start': {'line': 9}, 'extra': {'severity': 'INFO', 'message': 'Minor. More detail.'}},
+        {'check_id': 'r.shell-injection', 'path': 'a.ts', 'start': {'line': 3}, 'extra': {'severity': 'ERROR', 'message': 'Untrusted input reaches a shell. Use env.'}},
+    ]}
+
+    def test_findings_come_most_severe_first_with_the_first_sentence_only(self):
+        found = compline.code_findings(self.CODE)
+        self.assertEqual(found[0], ('high', 'shell-injection', 'a.ts', 3, 'Untrusted input reaches a shell.'))
+        self.assertEqual(found[1][0], 'low')
+
+    def test_the_claim_counts_findings_and_says_they_are_not_confirmed_defects(self):
+        text = compline.code_text({'code_rules': 'p/default'}, self.CODE)
+        self.assertIn('2 findings (1 high, 1 low) in 2 files scanned', text)
+        self.assertIn('not a confirmed defect', text)
+
+
+class Prototype(unittest.TestCase):
+    def test_an_uploaded_zip_cannot_write_outside_its_folder(self):
+        import io
+        import zipfile
+        sys.path.insert(0, str(HERE / 'prototype'))
+        import app
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as z:
+            z.writestr('../evil.txt', 'x')
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(ValueError):
+                app.unzip(buf.getvalue(), Path(d) / 'src')
+            self.assertFalse((Path(d) / 'evil.txt').exists())
+
+
 class Demo(unittest.TestCase):
     def test_demo_runs_offline_from_the_bundles_in_under_60_seconds(self):
         script = (HERE / 'demo.sh').read_text()
@@ -383,6 +428,8 @@ class Demo(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertLess(time.monotonic() - start, 60)
             self.assertTrue(any(Path(tmp).glob('annex-vii-*.md')) and any(Path(tmp).glob('diff-*.md')))
+            self.assertTrue((Path(tmp) / 'ask-session.md').exists())
+            self.assertIn('hash chain intact', r.stdout)
 
 
 if __name__ == '__main__':

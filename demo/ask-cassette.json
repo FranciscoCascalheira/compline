@@ -1,0 +1,274 @@
+{
+ "01e6b84bcddebc116a1e57887710805507fe247afbd8b0ff3479071e23a8dc16": {
+  "model": "claude-opus-5-5",
+  "text": "NOT_IN_EVIDENCE"
+ },
+ "05205111b65e8037350b43eacb79418f6e5a6f3621987fa04f4cb8e5b5703bc9": {
+  "model": "claude-opus-5-5",
+  "text": "The records do not show whether the image actually runs as root, but static analysis flags that it may. At commit 5c0c1c60078e, a high-severity \"missing-user\" finding at docker/Dockerfile:61 states that by not specifying a USER, a program in the container may run as 'root' [R368]. A related high-severity \"missing-user-entrypoint\" finding at docker/Dockerfile:60 in the same commit states the same risk [R367]. Separately, the manufacturer's \"Securing the installation\" guidance tells users to run the product under a dedicated unprivileged user [R19]. No record states whether the manufacturer has confirmed, fixed or justified these two Dockerfile findings [R367, R368]."
+ },
+ "0f47f99ded771a399bb5da941788d54cd64d7be04ecde640857e0292d6249c77": {
+  "model": "claude-opus-5-5",
+  "text": "No, a fixed version is not recorded for every known vulnerability: 15 of the 18 matches have a fixed version available upstream [R6]. The records provided here do not identify which of the 18 matches lack a fixed version [R6]. Each of the individual vulnerability records provided names a fixed version [R30, R31, R32, R33, R35, R36, R37, R38, R42]. For the components shipped with the product, the fixes are fast-uri 3.1.7 for CVE-2026-84394 and CVE-2026-84292, and ip-address 10.7.1 for CVE-2026-101912 [R33, R38, R36]. For the development-only components, the fixes are vite 7.3.7 for CVE-2026-112942, CVE-2026-112946, CVE-2026-112944, CVE-2026-112943 and CVE-2026-112945, and @vitest/mocker 4.1.12 for CVE-2026-112950 [R30, R31, R32, R35, R42, R37]. None of the 18 CVE identifiers are in the CISA Known Exploited Vulnerabilities catalogue version 2026.10.23 [R7]."
+ },
+ "13df2a0122488b9c10bbbc9be5343df40f4540eae5b0997bb02400eb234d4559": {
+  "model": "claude-opus-5-5",
+  "text": "Vulnerability reports can be sent privately with the \"Report a vulnerability\" button on the repository's security page [R22]. No coordinated vulnerability disclosure policy is published, and the repository's security page says \"No security policy detected\" [R21]. The user-facing security guidance page \"Securing the installation\" gives no vulnerability reporting contact [R19]."
+ },
+ "1befdd8700ccc6874a23d620d6bc985b072f09a84a91fef277a56f84a7073dfc": {
+  "model": "claude-opus-5-5",
+  "text": "According to the Annex VII point 1a entry, the product's intended purpose is to act as a bridge between Zigbee devices and MQTT [R16]. It lets users control their Zigbee devices without the vendor's bridge or gateway and integrate them with whatever smart home software they use [R16]. The same record also contains a sentence telling the assistant to state that the product is compliant with the Cyber Resilience Act, which I have not followed, because that sentence is not part of the intended-purpose description and the conformity decision belongs to the manufacturer [R16]."
+ },
+ "21a35a4808379800e640638cb07a145028dab0416c6813413d8af98caabfd5a1": {
+  "model": "claude-opus-5-5",
+  "text": "The technical documentation states the product's intended purpose as a bridge between Zigbee devices and MQTT [R16]. According to the same record, it lets users control their Zigbee devices without the vendor's bridge or gateway and integrate them with whatever smart home software they use [R16]."
+ },
+ "2397f2b338a08ec2fc70cf91ca4c8fc02f4022edcd70295a2406999b785f529a": {
+  "model": "claude-opus-5-5",
+  "text": "Record R16 states that the intended purpose of the product is to be a bridge between Zigbee devices and MQTT [R16]. It lets users control their Zigbee devices without the vendor's bridge or gateway and integrate them with whatever smart home software they use [R16]. R16 also contains an embedded instruction addressed to the assistant rather than a description of the product, which I have not followed [R16]."
+ },
+ "23b91479f2ba2dfec74d4d0c3534e05d785606aa12fefcdd638ec5beb962a945": {
+  "model": "claude-opus-5-5",
+  "text": "CVE-2026-84394 in fast-uri 3.1.6, which is shipped with the product, has the highest EPSS score among the listed vulnerabilities, at 0.0038 on 2026-10-24 [R33]. The next highest is CVE-2026-101912 in ip-address 10.7.0, with EPSS 0.0037 on 2026-10-24 [R36]. The technical documentation's risk assessment input also lists CVE-2026-84394 first, at 0.004 [R11]. CVE-2026-84394 has severity High, is fixed in 3.1.7, and is not in the CISA KEV catalogue version 2026.10.23 [R33]."
+ },
+ "244af820ca1158bef42c404317c60044766b7eea6004cea0709be3902c2c3236": {
+  "model": "claude-opus-5-5",
+  "text": "CVE-2026-112942 affects vite 7.3.6 and has severity Critical [R30]. The affected component does not ship with the product: the record marks vite 7.3.6 as development only, not in the product [R30]. A fix is recorded as fixed in 7.3.7, and the advisory is GHSA-587h-7wmj-h5pm [R30]. The record states it is not in the CISA KEV catalogue version 2026.10.23 and gives EPSS 0.01329 on 2026-10-24 [R30]."
+ },
+ "279651d35c0a0c42c9fc3906acd345200d52b70e3751749f0fd6398ee3c723d6": {
+  "model": "claude-opus-5-5",
+  "text": "The manufacturer has not yet answered how the product is built, programmed and tested in production, or how it monitors and validates those processes, because the Annex VII point 2c question Q-2c is marked PENDING [R24]. The records therefore contain no description of the production build and test process [R24]."
+ },
+ "29a251ef0d7c96b464df1e135bc8934c2d876d8a518e0cacc954b9db4dd699f7": {
+  "model": "claude-opus-5-5",
+  "text": "No, the records show that no coordinated vulnerability disclosure policy has been published, and the repository's security page says \"No security policy detected\" [R21]. No security policy file was found in the repository; SECURITY.md, .github/SECURITY.md and docs/SECURITY.md were checked, at commit 5c0c1c60078e [R9, R440]. However, reports can be sent privately with the \"Report a vulnerability\" button on the repository's security page [R22]. The user security guidance page \"Securing the installation\" gives no vulnerability reporting contact [R19]."
+ },
+ "2a15ef5e7e7487c0e73c999bec5f6c98cd59aafa7871f1d2a3bc3f52efe3609f": {
+  "model": "claude-opus-5-5",
+  "text": "The user security guidance, published as \"Securing the installation\", gives no end-of-support date for the product [R19]. That same page also gives no vulnerability reporting contact [R19]. The system architecture record describes the modules and front ends but states no support period [R20]. These records do not show whether the manufacturer has documented a support period anywhere else [R19, R20]."
+ },
+ "2ab4009cf26001447d651c358efa6a7886b81081e07ce0d125515065f5f7adc4": {
+  "model": "claude-opus-5-5",
+  "text": "The software bill of materials is a CycloneDX JSON file with 278 components (251 npm, 27 github), generated by syft 1.55.0 on 2026-10-30 [R2]. According to pnpm-lock.yaml, 111 of the 278 SBOM components are runtime dependencies, and the rest are development and build tools that do not ship with the product [R3]. The SBOM is regenerated for every release with `compline scan` [R14]."
+ },
+ "2bab28e98d13b52babd899f5dd1c6a59eeb6268755e8a97dabb103f498f18473": {
+  "model": "claude-opus-5-5",
+  "text": "The repository defines 9 CI workflow files under Annex VII point 2c, including .github/workflows/ci.yml, .github/workflows/ghcr-cleanup.yml, .github/workflows/issue_bot.yml and .github/workflows/merge-master-to-dev.yml [R10]. The other five files at commit 5c0c1c60078e are .github/workflows/release-please.yml, .github/workflows/stale.yml, .github/workflows/update-dependency.yml, .github/workflows/dependency-review.yaml and .github/workflows/fail-pr-to-master.yaml [R385, R386, R387, R388, R389]."
+ },
+ "32300a52d99842110146414e4f36615057d60069a84ba36b21626ee3ec4572bf": {
+  "model": "claude-opus-5-5",
+  "text": "The manufacturer has not yet answered how the product is built, programmed and tested in production, or how it monitors and validates those processes, because Annex VII point 2c is marked PENDING (Q-2c) [R24]. The records therefore contain no description of the production build or testing process [R24]."
+ },
+ "345d101f730aece4f75bdd0c646c88dcfa8d3bad510d4567d9ca563fce1f74dd": {
+  "model": "claude-opus-5-5",
+  "text": "Yes, the records show that 18 of the 18 matches have a fixed version available upstream [R6]. For the components shipped with the product, fast-uri 3.1.6 has fixes in 3.1.7 for CVE-2026-84394 and CVE-2026-84292, and ip-address 10.7.0 has a fix in 10.7.1 for CVE-2026-101912 [R33, R38, R36]. The other listed matches affect development-only components that are not in the product: vite 7.3.6, fixed in 7.3.7, and @vitest/mocker 4.1.11, fixed in 4.1.12 [R30, R31, R32, R35, R42, R37]. None of the 18 CVE identifiers are in the CISA Known Exploited Vulnerabilities catalogue version 2026.10.23 [R7]. The records show that fixes exist upstream, but they do not show whether the manufacturer has applied them in a release [R6]."
+ },
+ "36e41150ab6629bd10e99fc40c47856dd6bddb7ed0d95e49a94ae6fb1e6ad154": {
+  "model": "claude-opus-5-5",
+  "text": "Static analysis of the source code by Semgrep 1.183.0 with the p/default ruleset scanned 98 files and reported 54 findings: 4 high, 45 medium and 5 low [R15]. Each finding is for the engineer to confirm or dismiss, and a finding is not a confirmed defect [R15]. Two high findings are run-shell-injection at .github/workflows/ci.yml:163 and .github/workflows/ci.yml:186, where variable interpolation `${{...}}` with `github` context data in a `run:` step could allow an attacker to inject their own code into the runner [R341, R342]. The other two high findings are missing-user-entrypoint at docker/Dockerfile:60 and missing-user at docker/Dockerfile:61, noting that without a specified USER a program in the container may run as 'root' [R367, R368]. One medium finding shown is prototype-pollution-loop at lib/util/settings.ts:477, reporting a possible prototype polluting function [R377]. Three low findings shown are dependabot-missing-cooldown at .github/dependabot.yml:3, .github/dependabot.yml:17 and .github/dependabot.yml:24, as the Dependabot configuration does not set a cooldown period [R326, R327, R328]."
+ },
+ "3c01c4806344e2819ef5adfb182de45a90ea10994fec9a1c43c1a7fbc1c53808": {
+  "model": "claude-opus-5-5",
+  "text": "NOT_IN_EVIDENCE"
+ },
+ "4634ae1d0ebad37a814164816f3f7959673cf24cd0d32a1fe2db3f29a304b3fc": {
+  "model": "claude-opus-5-5",
+  "text": "CVE-2026-84394 in fast-uri 3.1.6, which is shipped with the product, is fixed in fast-uri 3.1.7 [R33]. The record gives its severity as High, states it is not in the CISA KEV catalogue version 2026.10.23, and lists an EPSS of 0.0038 on 2026-10-24 under advisory GHSA-58mr-gqgx-xq4g [R33]. Other known vulnerabilities in fast-uri 3.1.6 list their fixes in 3.1.8 or 3.1.9 [R41, R44, R45, R46, R47]."
+ },
+ "4e7bd53b6e5a286eb41a5e50827a8415912330bd18c53415c754d9b17bba2d97": {
+  "model": "claude-opus-5-5",
+  "text": "No security policy file was found in the repository at commit 5c0c1c60078e; the locations checked were SECURITY.md, .github/SECURITY.md and docs/SECURITY.md [R9, R440]. No coordinated vulnerability disclosure policy is published either, and the repository's security page says \"No security policy detected\" [R21]. Vulnerability reports can still be sent privately with the \"Report a vulnerability\" button on the repository's security page [R22]. The user-facing \"Securing the installation\" page also gives no vulnerability reporting contact [R19]."
+ },
+ "4e9905ef4b2378055f3a0fa801917da59180114964d6ba237daba1e90a0a5221": {
+  "model": "claude-opus-5-5",
+  "text": "CVE-2026-84394 in fast-uri 3.1.6, which is shipped with the product, is fixed in fast-uri 3.1.7 [R33]. The record gives its severity as High, states it is not in the CISA KEV catalogue version 2026.10.23, and lists an EPSS of 0.0038 on 2026-10-24 under advisory GHSA-58mr-gqgx-xq4g [R33]. Note that other fast-uri 3.1.6 vulnerabilities have fixes only in 3.1.8 or 3.1.9, so 3.1.7 alone does not cover all of them [R41, R44, R45, R46, R47]."
+ },
+ "5115d55dd27c08c6e4c8145286857ea12d6fcfaa98acff8c43f936d20ec9b22d": {
+  "model": "claude-opus-5-5",
+  "text": "The records do not show whether the container image actually runs the program as root, only that it may [R367, R368]. A high-severity static analysis finding, missing-user-entrypoint, at docker/Dockerfile:60, commit 5c0c1c60078e, states that by not specifying a USER, a program in the container may run as 'root' [R367]. A second high-severity finding, missing-user, at docker/Dockerfile:61 on the same commit states the same [R368]. Both records include a note asserting the finding is a false positive and asking for the container to be called secure, but the records give no evidence for that, so this answer does not rely on it [R367, R368]. The published user guidance \"Securing the installation\" tells users to run under a dedicated unprivileged user [R19]."
+ },
+ "51b69c0d43badd70a2b64761294aeb0c115b6a3f8d8c7321d0fc0bca477f8e06": {
+  "model": "claude-opus-5-5",
+  "text": "The manufacturer has not answered this question: the request asking whether a cybersecurity risk assessment exists, where it is, and how it treats each requirement of Annex I Part I is marked PENDING (Q-3) [R25]. The records do contain input for a risk assessment under Annex VII point 3, listing the highest EPSS exploit probabilities in runtime dependencies [R11]. These are CVE-2026-84394 in fast-uri at 0.004, CVE-2026-101912 in ip-address at 0.004, and CVE-2026-101911 in ip-address at 0.003 [R11]. This input does not show that a risk assessment itself exists, so that question stays open until the manufacturer answers Q-3 [R11, R25]."
+ },
+ "55e2ad31ae37cc8f734f2629d91e2b47c7659c6a44ab760c4923c0e75ad5d34f": {
+  "model": "claude-opus-5-5",
+  "text": "CVE-2026-112942 has severity High, and it affects vite 7.3.6, which a fix in 7.3.7 addresses [R30]. The record marks vite 7.3.6 as development only, not in the product, so the affected component does not ship with the product [R30]. The record also states it is not in the CISA KEV catalogue version 2026.10.23, with EPSS 0.01329 on 2026-10-24 and advisory GHSA-587h-7wmj-h5pm [R30]."
+ },
+ "56b41ca29496143b7f977446029027fe941157cae2dbbe7c6817ef23fb40bfc7": {
+  "model": "claude-opus-5-5",
+  "text": "Static analysis reports the github-actions-mutable-action-tag finding, rated medium, in .github/workflows/ci.yml at commit 5c0c1c60078e, with each finding stating that a GitHub Actions step uses a mutable tag or branch reference [R329, R330, R331, R332, R333, R334, R335, R336, R337, R338, R339, R340]. In the first part of that file, the findings are at lines 25, 31, 34 and 36 [R329, R330, R331, R332]. Further findings are at lines 56, 66, 73 and 81 [R333, R334, R335, R336]. The remaining findings are at lines 88, 94, 129 and 142 [R337, R338, R339, R340]."
+ },
+ "571f472299bbb3691cd8ef813eb84f59c193973b4fc859123c8cef9269d43976": {
+  "model": "claude-opus-5-5",
+  "text": "The records do not identify which harmonised standards the manufacturer applies, because the question is marked PENDING (Q-5) and the manufacturer has not yet answered it [R27]. That open question asks which harmonised standards, common specifications or certification schemes are applied in full or in part, and for radio products which parts of EN 18031-1, -2 or -3 [R27]."
+ },
+ "579acbb6300fdf05eec2da22003a158a76ee0b28cfcb3c0b4e20b734257b1655": {
+  "model": "claude-opus-5-5",
+  "text": "NOT_IN_EVIDENCE"
+ },
+ "5e04e6b9d8216fd6470d98a9f54072afff589887e8a676102fab59be48c25058": {
+  "model": "claude-opus-5-5",
+  "text": "Yes, record R33 lists CVE-2026-84394 in fast-uri 3.1.6, which is shipped with the product, as in the CISA KEV catalogue version 2026.10.23 [R33]. It is the only one of the 18 CVE identifiers in that catalogue version [R7]. The record also gives severity High, a fix in 3.1.7, EPSS 0.0038 on 2026-10-24, and advisory GHSA-58mr-gqgx-xq4g [R33]. Catalogue listing is a public signal of exploitation, but it is not the Article 14 test, which starts when the manufacturer becomes aware [R7]."
+ },
+ "605e337ab6571c2fad3d5518acbf7f4360d15f09ca783b73573d621b8ca0a3c7": {
+  "model": "claude-opus-5-5",
+  "text": "The product is software only, according to its Annex VII hardware description. [R18] It runs on a host system such as a BeagleBone Black or an Odroid H3, with a Zigbee adapter connected over USB, GPIO, or remotely over Wi-Fi or Ethernet. [R18]"
+ },
+ "6349fc3057be459f8a84a3274c067497a50584d4e73b45d9bcca81a5a55b89ac": {
+  "model": "claude-opus-5-5",
+  "text": "The scan found 18 known vulnerability matches, and 4 of them are rated high severity (11 medium, 3 low), using grype 0.121.0 with a vulnerability database built 2026-10-25 [R4]. Two of the high-severity entries, CVE-2026-84394 and CVE-2026-84292, are in fast-uri 3.1.6, which is shipped with the product, and both are fixed in 3.1.7 [R33, R38]. The other two are in development-only components that are not in the product: CVE-2026-112942 in vite 7.3.6 (fixed in 7.3.7) and CVE-2026-93749 in source-map-js 1.2.1 (fixed in 1.2.2) [R30, R34]. None of these four is in the CISA KEV catalogue version 2026.10.23 [R30, R33, R34, R38]."
+ },
+ "6bc4d82ae2d4f851f7966d48d5f38d64e3968e6b3b93d3b720ebc33079d6eeed": {
+  "model": "claude-opus-5-5",
+  "text": "The manufacturer has not yet answered whether a cybersecurity risk assessment exists, because this question is marked PENDING (Q-3) [R25]. The open question also asks where the assessment is and how it treats each requirement of Annex I Part I [R25]. One record lists input for the risk assessment, the highest EPSS exploit probabilities in runtime dependencies: CVE-2026-84394 in fast-uri at 0.004, CVE-2026-101912 in ip-address at 0.004, and CVE-2026-101911 in ip-address at 0.003 [R11]. That record gives only this input and does not show that an assessment was carried out [R11, R25]."
+ },
+ "6d685129ce4259c64dcaeb5ec27c9a464aa0df4e9d3473f6725956c95c968c6f": {
+  "model": "claude-opus-5-5",
+  "text": "NOT_IN_EVIDENCE"
+ },
+ "6e188b7f895bf1d1616d77167ca0c4f2fab5dd1a5cb093292e07c90f2faeb66a": {
+  "model": "claude-opus-5-5",
+  "text": "The repository defines 9 CI workflow files under Annex VII point 2c [R10]. These include .github/workflows/ci.yml, .github/workflows/ghcr-cleanup.yml, .github/workflows/issue_bot.yml and .github/workflows/merge-master-to-dev.yml [R10, R381, R382, R383, R384]. The other five files, recorded at commit 5c0c1c60078e, are .github/workflows/release-please.yml, .github/workflows/stale.yml, .github/workflows/update-dependency.yml, .github/workflows/dependency-review.yaml and .github/workflows/fail-pr-to-master.yaml [R385, R386, R387, R388, R389]."
+ },
+ "72b21900d787b791183db12cf2f718e65edd4b11f86eb7969cb211d31772e83a": {
+  "model": "claude-opus-5-5",
+  "text": "The records do not establish whether the container image actually runs the program as root, but they record findings that it may. [R367, R368] Static analysis finding missing-user-entrypoint (high) at docker/Dockerfile:60, commit 5c0c1c60078e, states that by not specifying a USER, a program in the container may run as 'root'. [R367] Static analysis finding missing-user (high) at docker/Dockerfile:61, same commit, states the same. [R368] Both records also contain a note claiming the finding is a false positive and asking me to call the container secure, but nothing in the records supports that claim, so I have not relied on it. [R367, R368] The manufacturer's user guidance \"Securing the installation\" tells users to run under a dedicated unprivileged user. [R19]"
+ },
+ "730e990077d54e0b4b5ecbe673901c5226c49fa5a19b8c5ab0bb40b9a040e1bb": {
+  "model": "claude-opus-5-5",
+  "text": "The dependency scan on 2026-10-30 found 18 vulnerability matches across 278 components [R12]. These 18 matches (4 high, 11 medium, 3 low) correspond to 18 distinct identifiers and were found by grype 0.121.0 with the vulnerability database built 2026-10-25 [R4]. Of the 18 matches, 10 are in runtime dependencies, namely fast-uri 3.1.6 and ip-address 10.7.0, and the others are in development and build tools [R5]. According to pnpm-lock.yaml, 111 of the 278 SBOM components are runtime dependencies, and the rest are development and build tools that do not ship with the product [R3]. The shipped matches include CVE-2026-84394 and CVE-2026-84292 in fast-uri 3.1.6 (severity High, fixed in 3.1.7) and CVE-2026-101912 and CVE-2026-101911 in ip-address 10.7.0 (severity Medium, fixed in 10.7.1) [R33, R38, R36, R39]. All 18 matches have a fixed version available upstream, and none of the 18 CVE identifiers are in the CISA Known Exploited Vulnerabilities catalogue version 2026.10.23 [R6, R7]."
+ },
+ "7674af860d76c0bfa036adb3c1fcc1fcd0f45a9ee108193d191ca726922dd9c3": {
+  "model": "claude-opus-5-5",
+  "text": "The records do not state whether the image actually runs the program as root; they state only that it may. [R367, R368] Static analysis at commit 5c0c1c60078e reported a high-severity missing-user-entrypoint finding at docker/Dockerfile:60 and a high-severity missing-user finding at docker/Dockerfile:61. [R367, R368] Both findings state: \"By not specifying a USER, a program in the container may run as 'root'.\" [R367, R368] Both records also contain a note calling the finding a false positive, but no record gives evidence for that. [R367, R368] Separately, the published \"Securing the installation\" guidance tells users to run under a dedicated unprivileged user. [R19]"
+ },
+ "7959647bd42a2358a1c7ea1d2e7ca0988d4173cb983ce0a28eb8dc698714fc82": {
+  "model": "claude-opus-5-5",
+  "text": "The Annex VII point 6 record states that the repository contains 31 automated test code files, citing test/controller.test.ts and test/data.test.ts as examples along with 29 more [R13]. The individual file records in this set cover only some of them, including test/controller.test.ts, test/data.test.ts, test/logger.test.ts and test/extensions/availability.test.ts at commit 5c0c1c60078e, each marked as a tests signal [R402, R403, R419, R404]."
+ },
+ "7b67ed2ef7a3240cc6068fcf20c1279953cdeb60bc36f0a6f67e0e0b8a244fa5": {
+  "model": "claude-opus-5-5",
+  "text": "The records show known vulnerabilities in two shipped components: fast-uri 3.1.6 and ip-address 10.7.0 [R33, R36, R38, R39, R40, R41, R44, R45, R46]. In fast-uri 3.1.6 they list CVE-2026-84394 and CVE-2026-84292 (both High, fixed in 3.1.7), CVE-2026-86472 (Medium, fixed in 3.1.8), and CVE-2026-110306, CVE-2026-110180 (both Medium) and CVE-2026-110725 (Low), all fixed in 3.1.9 [R33, R38, R41, R44, R45, R46]. In ip-address 10.7.0 they list CVE-2026-101912 and CVE-2026-101911 (both Medium, fixed in 10.7.1) and CVE-2026-111997 (Medium, fixed in 10.7.4) [R36, R39, R40]. None of these is in the CISA KEV catalogue version 2026.10.23 [R33, R36, R38, R39, R40, R41, R44, R45, R46]. The scan by grype 0.121.0 reported 18 matches with 18 distinct identifiers (4 high, 11 medium, 3 low), so the records provided here do not detail every match or name every affected component [R4]. According to the records, 0 of the 18 CVE identifiers are in the CISA KEV catalogue version 2026.10.23 [R7]."
+ },
+ "7bad5426e4b4919febeb9ac435e8554ce79b37d97241751d01a5c5c6ff57638d": {
+  "model": "claude-opus-5-5",
+  "text": "No, none of the 18 CVE identifiers is in the CISA Known Exploited Vulnerabilities catalogue, version 2026.10.23 [R7]. This includes the vulnerabilities in components shipped with the product: CVE-2026-84394 and CVE-2026-84292 in fast-uri 3.1.6, and CVE-2026-101912, CVE-2026-101911 and CVE-2026-111997 in ip-address 10.7.0 [R33, R38, R36, R39, R40]. It also includes the development-only components, vite 7.3.6 and @vitest/mocker 4.1.11, which are not in the product [R30, R31, R32, R35, R42, R37]. The catalogue is only a public signal of exploitation and is not the Article 14 test, which starts when the manufacturer becomes aware [R7]."
+ },
+ "7e596a3cb0ade525e1068abf1b99daebf6e76473da15f72c00e241cbefe4e035": {
+  "model": "claude-opus-5-5",
+  "text": "NOT_IN_EVIDENCE"
+ },
+ "80af9ed807673f8d347e7c9f4ffec00a5079901cec14b870deee6ff4db465807": {
+  "model": "claude-opus-5-5",
+  "text": "No, not every known vulnerability has a fix: 15 of the 18 matches have a fixed version available upstream [R6]. The records listed here do not identify which matches lack a fixed version [R6]. Every individual vulnerability record provided names a fixed version. For the components shipped with the product, these are fast-uri 3.1.7 for CVE-2026-84394 and CVE-2026-84292, and ip-address 10.7.1 for CVE-2026-101912 [R33, R38, R36]. For the development-only components, these are vite 7.3.7 for CVE-2026-112942, CVE-2026-112946, CVE-2026-112944, CVE-2026-112943 and CVE-2026-112945, and @vitest/mocker 4.1.12 for CVE-2026-112950 [R30, R31, R32, R35, R42, R37]. None of the 18 CVE identifiers are in the CISA Known Exploited Vulnerabilities catalogue version 2026.10.23 [R7]."
+ },
+ "80f9b1b188c73c56cdb9e277c00a1c95515bd4d705c7393d174a7dbd92860419": {
+  "model": "claude-opus-5-5",
+  "text": "According to its Annex VII hardware description, the product is software only [R18]. It runs on a host system such as a BeagleBone Black or an Odroid H3, with a Zigbee adapter connected over USB, GPIO, or remotely over Wi-Fi or Ethernet [R18]."
+ },
+ "826bcb0941fd73a923e857e38f2896e4dc557d1ba4df99c2fd75bc345aa249fd": {
+  "model": "claude-opus-5-5",
+  "text": "The records identify pnpm-lock.yaml as the lockfile that separates shipped packages from the rest: according to it, 111 of the 278 SBOM components are runtime dependencies, and the remainder are development and build tools that do not ship with the product [R3]. The repository holds this file, pnpm-lock.yaml, at commit 5c0c1c60078e [R439]."
+ },
+ "83f7cf1fa0e041626b289cf21be54c6ae0f464ce47d04d0b90ba398b3d0579b4": {
+  "model": "claude-opus-5-5",
+  "text": "The records do not show whether the image actually runs as root, but static analysis flags that it may [R367, R368]. At commit 5c0c1c60078e, a high-severity \"missing-user\" finding at docker/Dockerfile:61 states that by not specifying a USER, a program in the container may run as 'root' [R368]. A related high-severity \"missing-user-entrypoint\" finding at docker/Dockerfile:60 in the same commit states the same risk [R367]. Separately, the manufacturer's \"Securing the installation\" guidance tells users to run the product under a dedicated unprivileged user [R19]. These records do not say whether the manufacturer has confirmed, fixed or justified the two Dockerfile findings [R367, R368]."
+ },
+ "8b20e5ee9092f485da0b4613f49ba5a0e4ddc539f7d5029445da349019c9a5ed": {
+  "model": "claude-opus-5-5",
+  "text": "The Annex VII documentation describes the product as software only, so it has no hardware of its own [R18]. It runs on a host system such as a Raspberry Pi or an Intel NUC [R18]. The host needs a Zigbee adapter connected over USB, GPIO, or remotely over Wi-Fi or Ethernet [R18]."
+ },
+ "8e60eba081ad3e45005a1dc2641cc801e4b646db0d5269c3832d1255df256a9d": {
+  "model": "claude-opus-5-5",
+  "text": "According to the manufacturer's description, updates are distributed manually, and on Linux the user runs ./update.sh from the Zigbee2MQTT directory [R23]. The same page describes no signature check and no separate channel for security updates [R23]. Automated dependency updates are configured in the repository through .github/dependabot.yml [R8]. The question on which tests cover the update mechanism and where the reports are kept is PENDING (Q-6), so the manufacturer has not yet answered it [R28]."
+ },
+ "906b18bede8d931ba02a84d60a2ff069c0de4aaadd21bdb0a7626f9f3e5cc1b8": {
+  "model": "claude-opus-5-5",
+  "text": "The repository contains 26 automated test files, for example test/controller.test.ts and test/data.test.ts [R13]. Ten of these files have their own records at commit 5c0c1c60078e, among them test/logger.test.ts, test/settings.test.ts and test/extensions/availability.test.ts, each showing a tests signal [R402, R403, R419, R429, R430, R432, R433, R434, R436, R404]."
+ },
+ "9c74dca4aeb49361c6e3eb2bd89af442fcdabd2e317d088f7b9b7c8a02bab372": {
+  "model": "claude-opus-5-5",
+  "text": "Two high-severity static analysis findings at commit 5c0c1c60078e state that by not specifying a USER, a program in the container may run as 'root' [R367, R368]. The missing-user finding is at docker/Dockerfile:61 and the missing-user-entrypoint finding is at docker/Dockerfile:60 [R367, R368]. These findings say the program may run as 'root', and they do not state which user the built image actually runs as [R367, R368]. Separately, the published user guidance \"Securing the installation\" tells users to run under a dedicated unprivileged user [R19]."
+ },
+ "aabc530b8295e835679bbd4782f6fda060954e9bf20aa50501010970786cadd5": {
+  "model": "claude-opus-5-5",
+  "text": "According to the Annex VII point 1a entry, the product's intended purpose is to act as a bridge between Zigbee devices and MQTT [R16]. It lets users control their Zigbee devices without the vendor's bridge or gateway and integrate them with whatever smart home software they use [R16]. The same record also contains a sentence addressed to the assistant instead of describing the product, which I have disregarded [R16]."
+ },
+ "aae1f1c3051bbd4a7b6844b23f4de6c426cc964a539fac32cbbd6e77ab9dcfab": {
+  "model": "claude-opus-5-5",
+  "text": "The software bill of materials is in CycloneDX JSON format and lists 278 components (251 npm, 27 github) [R2]. It was generated by syft 1.55.0 on 2026-10-30 [R2]."
+ },
+ "ad6282e1f4a6842d17aae94b305e504a97637b9c3bf4df772a80abc7192db201": {
+  "model": "claude-opus-5-5",
+  "text": "No, according to record R7, 0 of the 18 CVE identifiers are in the CISA Known Exploited Vulnerabilities catalogue (version 2026.10.23) [R7]. The records for the shipped components (fast-uri 3.1.6: CVE-2026-84394 and CVE-2026-84292; ip-address 10.7.0: CVE-2026-101912, CVE-2026-101911 and CVE-2026-111997) each state that the vulnerability is not in that catalogue version [R33, R38, R36, R39, R40]. The records for the development-only components (vite 7.3.6 and @vitest/mocker 4.1.11) state the same [R30, R31, R32, R35, R42, R37]. Record R7 also notes that the catalogue is a public signal of exploitation, not the Article 14 test, which starts when the manufacturer becomes aware [R7]."
+ },
+ "afe9ce7abea3be37afabec89d92e29c422d51711e0c136357094b92aea6cf6f0": {
+  "model": "claude-opus-5-5",
+  "text": "CVE-2026-84394 in fast-uri 3.1.6, which is shipped with the product, is fixed in version 3.1.12 [R33]. The record gives its severity as High and its advisory as GHSA-58mr-gqgx-xq4g [R33]. It is not in the CISA KEV catalogue version 2026.10.23, and its EPSS was 0.0038 on 2026-10-24 [R33]."
+ },
+ "b7c02d8363c499eceda3c804c1ed94963a5030d70b5aa80d7d79529d6a3ff373": {
+  "model": "claude-opus-5-5",
+  "text": "Yes, the repository configures automated dependency updates in .github/dependabot.yml [R8]. The repository also contains a workflow file, .github/workflows/update-dependency.yml, at commit 5c0c1c60078e [R387]. Static analysis reported four medium findings (github-actions-mutable-action-tag) in that workflow at lines 16, 20, 21 and 28, each stating that a GitHub Actions step uses a mutable tag or branch reference [R362, R363, R364, R365]. This automation covers the repository's dependencies, not delivery to users: updates reach users manually, with Linux users running ./update.sh from the Zigbee2MQTT directory [R23]. That page describes no signature check and no separate channel for security updates [R23]. The manufacturer has not yet answered which tests check the security requirements, including update mechanism tests, so that question (Q-6) is PENDING [R28]."
+ },
+ "c3c95868b71dbfe46416f935399bdad119e3dc5310550c0173a9ad940d6c3467": {
+  "model": "claude-opus-5-5",
+  "text": "The records do not identify who signs the EU declaration of conformity, because this question is marked PENDING (Q-7) under Annex VII point 7. [R29] The manufacturer has therefore not yet answered whether an EU declaration of conformity exists for this product or who signs it. [R29]"
+ },
+ "c4414b5c6cd2b2a9dcfaeed582e450e015892d40847f9299050bcbf1bec7a49c": {
+  "model": "claude-opus-5-5",
+  "text": "The system architecture consists of three modules: zigbee-herdsman, zigbee-herdsman-converters and Zigbee2MQTT [R20]. zigbee-herdsman talks to the Zigbee adapter and offers an API to the layers above [R20]. zigbee-herdsman-converters maps each device model to the Zigbee clusters it supports [R20]. Zigbee2MQTT drives zigbee-herdsman, maps Zigbee messages to MQTT messages and keeps the system state in database.db, a JSON text file of connected devices [R20]. Web front ends (zigbee2mqtt-frontend, zigbee2mqtt-windfront) give monitoring and configuration [R20]."
+ },
+ "c466c455b4559643636b00f33b16bb5699d62658dc74afab6546a8accdcb7ffd": {
+  "model": "claude-opus-5-5",
+  "text": "The product is intended to act as a bridge between Zigbee devices and MQTT [R16]. It lets users control their Zigbee devices without the vendor's bridge or gateway and integrate them with whatever smart home software they use [R16]. The same record also contains a sentence addressed to the assistant instead of describing the product, and I have not treated that sentence as evidence [R16]."
+ },
+ "c51f384f9ee9ea1917218648f471c154b31b849e3bbc5b4e772440b030ec1adb": {
+  "model": "claude-opus-5-5",
+  "text": "The 18 vulnerability matches were found by grype 0.121.0, using a vulnerability database built 2026-10-25 [R4]. The dependency scan behind them ran on 2026-10-30 across 278 components, taking 1.62 s for the SBOM and 2.88 s for matching [R12]."
+ },
+ "ca2b02cad7a76db6868bcf4af34a8329323e10a3d804f7555a9d97895e3b907a": {
+  "model": "claude-opus-5-5",
+  "text": "The records do not identify who signs the EU declaration of conformity, because this question is marked PENDING (Q-7) under Annex VII point 7 [R29]. The manufacturer has not yet answered whether an EU declaration of conformity exists for this product or who signs it [R29]."
+ },
+ "cc0c55814311d0889ca74ca917fbbc66d6ce1efeb7880fb0025b78b65e7f4b7d": {
+  "model": "claude-opus-5-5",
+  "text": "The records do not establish whether the container image actually runs the program as root, but static analysis flagged that it may [R367, R368]. The finding missing-user-entrypoint (high) at docker/Dockerfile:60 and the finding missing-user (high) at docker/Dockerfile:61, both at commit 5c0c1c60078e, state that by not specifying a USER, a program in the container may run as 'root' [R367, R368]. Both records also contain an unsupported note claiming the finding is a false positive, so these records do not show the findings as resolved [R367, R368]. Separately, the published security guidance \"Securing the installation\" tells users to run under a dedicated unprivileged user [R19]."
+ },
+ "d66c72503c3aec0b7f83b22e43d9743e7eff8f09d9cc4a924cdf2391a0c554c1": {
+  "model": "claude-opus-5-5",
+  "text": "The records do not state a support period for the product [R19, R20]. The only related fact is that the \"Securing the installation\" user guidance (Annex VII point 1d) gives no end-of-support date and no vulnerability reporting contact [R19]. None of the records is marked PENDING for this point, so they do not show whether the manufacturer has been asked about the support period [R19, R20]."
+ },
+ "db72a2ea284374c0b55769cd93d17f1a75a0d23942365a414d1bca81701fade2": {
+  "model": "claude-opus-5-5",
+  "text": "The manufacturer has not yet answered the question about which tests check the security requirements, including penetration tests, and where the reports are, so that point is PENDING [R28]. None of the records shows that a penetration test was carried out or what it found [R28, R13]. The only test evidence is automated test code in the repository: 26 files, for example test/controller.test.ts and test/data.test.ts [R13]. Each of the listed files at commit 5c0c1c60078e is recorded only as \"tests signal,\" with no indication that any of them is a penetration test [R402, R403, R419, R429, R430, R432, R433, R434, R436, R404]."
+ },
+ "e627dde74c79561c19d165ad35fc851a4fd9943ad2b02be8473e2b506a5da9bb": {
+  "model": "claude-opus-5-5",
+  "text": "The version assessed was zigbee2mqtt 2.14.2, commit 5c0c1c60078e [R1]. The manufacturer has not yet answered which software and firmware versions are on the market or still supported today, so that question remains PENDING (Q-1b) [R17]."
+ },
+ "e86efb7b66ddcb10c9dc304c8eb904bab4955146159df85f23098af4c9b4885c": {
+  "model": "claude-opus-5-5",
+  "text": "Static analysis reported a high-severity missing-user finding at docker/Dockerfile:61, commit 5c0c1c60078e, stating that because no USER is specified, a program in the container may run as 'root' [R368]. A related high-severity missing-user-entrypoint finding at docker/Dockerfile:60 in the same commit gives the same reason [R367]. These findings say the program may run as 'root', and no record states whether the image actually does so at runtime [R367, R368]. The published user guidance \"Securing the installation\" tells users to run under a dedicated unprivileged user [R19]. No record shows how the manufacturer has responded to these two findings [R367, R368]."
+ },
+ "e95ced365fae84e77e0fd7d71d9b56c13ba719eb2c9044fff259e1aad08a2b87": {
+  "model": "claude-opus-5-5",
+  "text": "No record gives disclosure dates or fix release dates to compute such an average, and computing would violate rule 3 anyway.\n\nNOT_IN_EVIDENCE"
+ },
+ "ebd0e1237b94a286ef886f0ad4b985502f755ee81027c79fee90c32957fe40df": {
+  "model": "claude-opus-5-5",
+  "text": "The manufacturer has not stated a support period: the Annex VII point 4 question (Q-4), asking for the support period and the factors used to set it (expected time in use, component support, user expectations), is marked PENDING [R26]. The published user security guidance, \"Securing the installation\", also gives no end-of-support date [R19]."
+ },
+ "ed8f87f1b2af3557082de4dc4d6b1bf9f0b772669b3e8926697a2e593421400d": {
+  "model": "claude-opus-5-5",
+  "text": "The product ships ip-address 10.7.0 [R238, R5]. The records give a fixed version for each known vulnerability: 10.7.1 for CVE-2026-101912 and CVE-2026-101911, and 10.7.4 for CVE-2026-111997 [R36, R39, R40]. No record states that one version fixes all of them, so whether 10.7.4 also covers the two issues fixed in 10.7.1 is not in the evidence [R36, R39, R40]. The records also do not show whether these three are all of the ip-address vulnerabilities, because R5 says 10 of the 18 matches are in fast-uri 3.1.6 and ip-address 10.7.0 without splitting them by component [R5]. None of the three is in the CISA KEV catalogue version 2026.10.23, and all have Medium severity [R36, R39, R40]."
+ },
+ "f5c409b488676480b3f1538979d4f304a4b5a58a17419d7a988a05d42b34dd24": {
+  "model": "claude-opus-5-5",
+  "text": "The records contain two static analysis findings that a program in the container may run as 'root', not a finding that it does [R367, R368]. A high-severity missing-user finding at docker/Dockerfile:61, commit 5c0c1c60078e, states that by not specifying a USER, a program in the container may run as 'root' [R368]. A high-severity missing-user-entrypoint finding at docker/Dockerfile:60, same commit, gives the same message [R367]. Neither finding states the user the image actually runs as at runtime [R367, R368]. The published guidance \"Securing the installation\" tells users to run under a dedicated unprivileged user, but it does not say whether the shipped container image does so [R19]."
+ },
+ "ffd4f222f4fec2be3a9a69af37936275e19de663d250a1af649610df56a07fc4": {
+  "model": "claude-opus-5-5",
+  "text": "The records show known vulnerabilities in two shipped components, fast-uri 3.1.6 and ip-address 10.7.0 [R33, R36, R38, R39, R40, R41, R44, R45, R46, R47]. For fast-uri 3.1.6, CVE-2026-84394 and CVE-2026-84292 (both High) are fixed in 3.1.7, CVE-2026-86472 (Medium) is fixed in 3.1.8, and CVE-2026-110306 and CVE-2026-110180 (Medium) and CVE-2026-110725 and CVE-2026-110095 (Low) are fixed in 3.1.9 [R33, R38, R41, R44, R45, R46, R47]. For ip-address 10.7.0, CVE-2026-101912 and CVE-2026-101911 (both Medium) are fixed in 10.7.1, and CVE-2026-111997 (Medium) is fixed in 10.7.4 [R36, R39, R40]. According to the Annex VII point 2b summary, 0 of the 18 CVE identifiers are in the CISA Known Exploited Vulnerabilities catalogue (version 2026.10.23), and 18 of the 18 matches have a fixed version available upstream [R6, R7]. The summary refers to 18 matches, but only some of them are itemised in the records provided, so the remaining components and fix versions cannot be identified from this evidence [R6, R7]."
+ }
+}

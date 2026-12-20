@@ -1,0 +1,37 @@
+{
+  "target": {
+    "name": "zigbee2mqtt",
+    "version": "2.14.2",
+    "commit": "5c0c1c60078e1737c5dee5f8217583bca7610e66"
+  },
+  "scanned_at": "2026-10-30T00:59:10+00:00",
+  "seconds": {
+    "sbom": 1.62,
+    "vulnerabilities": 2.88,
+    "code": 7.84
+  },
+  "code_rules": "p/default",
+  "kev_source": "kev.json",
+  "artefacts": {
+    "sbom": {
+      "file": "sbom.cdx.json",
+      "sha256": "741a94f6b78aa2da692b65312951d9a33f8e07cb529b71b1e90830f9c3406b36"
+    },
+    "grype": {
+      "file": "grype.json",
+      "sha256": "cd3fb2cbaff39c0693252bd701c1edbc81e8f098223ac94ff1af0885d80dc69c"
+    },
+    "kev": {
+      "file": "kev.json",
+      "sha256": "97a6e54bc74c651ab3c55657191db9adec6c63b05ca54e4205327cfd97a8fb70"
+    },
+    "repo": {
+      "file": "repo.json",
+      "sha256": "ac9b05b000186b32320a21e9b99841d3e17e90dc4f233d9465ae19ca14164e13"
+    },
+    "code": {
+      "file": "semgrep.json",
+      "sha256": "a8d4f9d04980f80e65b802e9e8dd8ea2add8be38e1f825d9e1d1df2ee38b983f"
+    }
+  }
+}
