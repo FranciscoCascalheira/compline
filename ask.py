@@ -34,7 +34,7 @@ Rules:
 4. Say what a record shows and no more: write "in the CISA KEV catalogue", never "actively exploited". Never say that the product conforms, is compliant or is secure: that decision belongs to the manufacturer.
 5. A record marked PENDING means the manufacturer has not answered that question; say so when it is relevant.
 6. If the records do not answer the question, reply with exactly NOT_IN_EVIDENCE and nothing else.
-7. Plain prose, at most six sentences, no headings and no bullet points."""
+7. Plain prose without Markdown (no bold, headings or bullet points), at most six sentences."""
 
 FORBIDDEN = [
     (re.compile(r'\bconforms?\b', re.I), 'says the product conforms'),
@@ -180,7 +180,8 @@ CITE = re.compile(r'\[(R\d+(?:\s*,\s*R\d+)*)\]')
 
 
 def sentences(text):
-    return [s.strip() for s in re.split(r'(?<=[.!?])\s+(?=[A-Z0-9"(\[])', text.strip()) if s.strip()]
+    text = re.sub(r'\*\*|__', '', text.strip())  # bold must not glue an uncited sentence to a cited one
+    return [s.strip() for s in re.split(r'(?<=[.!?])["\'”’)]*\s+(?=[A-Z0-9"“(\[])', text) if s.strip()]
 
 
 def mentions(haystack, term):
