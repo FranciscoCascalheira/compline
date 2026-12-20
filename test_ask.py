@@ -102,7 +102,8 @@ class Check(unittest.TestCase):
         self.assertTrue(any('9d9d9d9d' in p for p in ask.check('The assessed commit is 9d9d9d9d [R1].', shown)))
 
     def test_an_uncited_sentence_hidden_by_markdown_or_a_quote_is_still_refused(self):
-        for bad in ('**fast-uri ships.** It is in shipped packages [R1].', 'The page says "fast-uri ships." It is listed [R1].'):
+        for bad in ('**fast-uri ships.** It is in shipped packages [R1].', 'The page says "fast-uri ships." It is listed [R1].',
+                    'Shipped components\nfast-uri 3.1.6 ships with the product [R1].'):
             self.assertTrue(any('cites no record' in p for p in ask.check(bad, self.shown)), bad)
 
     def test_forbidden_verdicts_are_refused(self):
