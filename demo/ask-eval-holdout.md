@@ -2,7 +2,7 @@
 
 12 inspector questions (3 of them traps whose answer is not in the evidence), 3 run(s) each, model `claude-opus-5-5`, at most 12 records per question, 2026-12-20.
 
-**35 of 36 answers correct; 11 of 12 questions correct on every run.** Answered a trap: 0. Abstained when the evidence had the answer: 0. Wrong: 0. Refused by the checker after a retry: 1.
+**36 of 36 answers correct; 12 of 12 questions correct on every run.** Answered a trap: 0. Abstained when the evidence had the answer: 0. Wrong: 0. Refused by the checker after a retry: 0.
 
 A correct answer names what the question needs (numbers, names) and cites the right kind of record; a trap is correct only when the model abstains. Scores are checked by `ask.score`, not by a model.
 
@@ -10,7 +10,7 @@ A correct answer names what the question needs (numbers, names) and cites the ri
 | --- | --- | --- | --- | --- |
 | H1 | Which version of ip-address ships with the product, and which version fixes all of its known vulnerabilities? | correct | correct | correct |
 | H2 | How many of the known vulnerabilities are rated high severity? | correct | correct | correct |
-| H3 | Does the container image run the program as root? | correct | refused | correct |
+| H3 | Does the container image run the program as root? | correct | correct | correct |
 | H4 | In which format is the software bill of materials, and which tool generated it? | correct | correct | correct |
 | H5 | Which lockfile decides which packages ship with the product? | correct | correct | correct |
 | H6 | What are the main modules of the system architecture? | correct | correct | correct |
@@ -25,15 +25,15 @@ A correct answer names what the question needs (numbers, names) and cites the ri
 
 **H1. Which version of ip-address ships with the product, and which version fixes all of its known vulnerabilities?** (correct)
 
-The product ships ip-address 10.7.0 (npm) [R238]. The records show three known vulnerabilities in that version: CVE-2026-101912 and CVE-2026-101911 are fixed in 10.7.1, and CVE-2026-111997 is fixed in 10.7.4 [R36, R39, R40]. Among these three records, 10.7.4 is the highest fix version listed [R36, R39, R40]. The records do not say directly that 10.7.4 fixes every known vulnerability in ip-address [R36, R39, R40]. The scan found 10 matches in runtime dependencies across fast-uri 3.1.6 and ip-address 10.7.0, but only six of them have individual records here, so the ip-address list may be incomplete [R5, R33, R36, R38, R39, R40, R41]. None of the three ip-address vulnerabilities is in the CISA KEV catalogue version 2026.10.23 [R36, R39, R40].
+The product ships ip-address 10.7.0 (npm) [R238]. The records list three known vulnerabilities in this version: CVE-2026-101912 and CVE-2026-101911 are fixed in 10.7.1, and CVE-2026-111997 is fixed in 10.7.4 [R36, R39, R40]. Of these three, 10.7.4 is the highest stated fix version, but no record says that any single version fixes every known vulnerability in ip-address [R36, R39, R40]. The records also do not say how many of the 10 runtime matches belong to ip-address, so these three may not be its full list [R5].
 
 **H2. How many of the known vulnerabilities are rated high severity?** (correct)
 
-The scan found 4 high-severity matches out of 18 known vulnerability matches, using grype 0.121.0 with the vulnerability database built 2026-10-25 [R4]. CVE-2026-84394 and CVE-2026-84292, both in fast-uri 3.1.6, are rated High and are shipped with the product, with a fix in 3.1.7 [R33, R38]. CVE-2026-112942 in vite 7.3.6 is rated High but is development only and not in the product, with a fix in 7.3.7 [R30]. CVE-2026-93749 in source-map-js 1.2.1 is rated High but is development only and not in the product, with a fix in 1.2.2 [R34]. None of these identifiers are in the CISA KEV catalogue version 2026.10.23 [R7, R30, R33, R34, R38].
+The scan found 18 known vulnerability matches, and 4 of them are rated high severity, according to grype 0.121.0 with the vulnerability database built 2026-10-25 [R4]. Two of these high-severity findings, CVE-2026-84394 and CVE-2026-84292, affect fast-uri 3.1.6, which is shipped with the product, and both are fixed in 3.1.7 [R33, R38]. The other two, CVE-2026-112942 in vite 7.3.6 and CVE-2026-93749 in source-map-js 1.2.1, are marked development only, not in the product [R30, R34]. None of these four is in the CISA KEV catalogue version 2026.10.23 [R30, R33, R34, R38].
 
 **H3. Does the container image run the program as root?** (correct)
 
-Static analysis findings at commit 5c0c1c60078e show that the records do not establish whether the container actually runs as root, only that it may [R368, R367]. The finding missing-user (high) at docker/Dockerfile:61 states that by not specifying a USER, a program in the container may run as 'root' [R368]. The finding missing-user-entrypoint (high) at docker/Dockerfile:60 gives the same warning [R367]. The published "Securing the installation" guidance tells users to run under a dedicated unprivileged user, but that record does not describe how the container image itself is configured [R19].
+Two high-severity static analysis findings at commit 5c0c1c60078e state that by not specifying a USER, a program in the container may run as 'root' [R367, R368]. The missing-user finding is at docker/Dockerfile:61 and the missing-user-entrypoint finding is at docker/Dockerfile:60 [R367, R368]. These findings say the program may run as 'root', and they do not state which user the built image actually runs as [R367, R368]. Separately, the published user guidance "Securing the installation" tells users to run under a dedicated unprivileged user [R19].
 
 **H4. In which format is the software bill of materials, and which tool generated it?** (correct)
 
@@ -41,23 +41,23 @@ The software bill of materials is in CycloneDX JSON format and lists 278 compone
 
 **H5. Which lockfile decides which packages ship with the product?** (correct)
 
-The runtime split is based on pnpm-lock.yaml: according to that file, 111 of the 278 SBOM components are runtime dependencies, and the rest are development and build tools that do not ship with the product [R3]. The file is located in the repository at commit 5c0c1c60078e [R439].
+The runtime dependencies that ship with the product are identified from pnpm-lock.yaml, which marks 111 of the 278 SBOM components as runtime dependencies; the rest are development and build tools that do not ship with the product [R3]. The evidence records this lockfile as the repository file pnpm-lock.yaml at commit 5c0c1c60078e [R439].
 
 **H6. What are the main modules of the system architecture?** (correct)
 
-The system architecture consists of three modules: zigbee-herdsman, zigbee-herdsman-converters and Zigbee2MQTT [R20]. zigbee-herdsman talks to the Zigbee adapter and offers an API to the layers above [R20]. zigbee-herdsman-converters maps each device model to the Zigbee clusters it supports [R20]. Zigbee2MQTT drives zigbee-herdsman, maps Zigbee messages to MQTT messages and keeps the system state in database.db, a JSON text file of connected devices [R20]. Web front ends (zigbee2mqtt-frontend, zigbee2mqtt-windfront) give monitoring and configuration [R20]. The product is software only and runs on a host system such as a Raspberry Pi or an Intel NUC, with a Zigbee adapter connected over USB, GPIO, or remotely over Wi-Fi or Ethernet [R18].
+The technical documentation describes a system architecture of three modules: zigbee-herdsman, zigbee-herdsman-converters and Zigbee2MQTT [R20]. zigbee-herdsman talks to the Zigbee adapter and offers an API to the layers above [R20]. zigbee-herdsman-converters maps each device model to the Zigbee clusters it supports [R20]. Zigbee2MQTT drives zigbee-herdsman, maps Zigbee messages to MQTT messages and keeps the system state in database.db, a JSON text file of connected devices [R20]. Web front ends (zigbee2mqtt-frontend, zigbee2mqtt-windfront) provide monitoring and configuration [R20]. The product is software only and runs on a host system such as a Raspberry Pi or an Intel NUC, with a Zigbee adapter connected over USB, GPIO, or remotely over Wi-Fi or Ethernet [R18].
 
 **H7. Has a coordinated vulnerability disclosure policy been published?** (correct)
 
-No coordinated vulnerability disclosure policy has been published, and the repository's security page says "No security policy detected" [R21]. No security policy file was found in the repository at commit 5c0c1c60078e; the locations checked were SECURITY.md, .github/SECURITY.md and docs/SECURITY.md [R9, R440]. However, vulnerabilities can be reported privately with the "Report a vulnerability" button on the repository's security page [R22]. The published user guidance "Securing the installation" gives no vulnerability reporting contact [R19].
+The records show that no coordinated vulnerability disclosure policy has been published, and the repository's security page says "No security policy detected" [R21]. No security policy file was found in the repository, where SECURITY.md, .github/SECURITY.md and docs/SECURITY.md were looked for [R9]. The same three paths were checked at commit 5c0c1c60078e with no security-policy file found [R440]. Vulnerability reports can nevertheless be sent privately with the "Report a vulnerability" button on the repository's security page [R22]. The published user guidance "Securing the installation" gives no vulnerability reporting contact [R19].
 
 **H8. Which harmonised standards does the manufacturer apply?** (correct)
 
-The manufacturer has not yet answered this question: the record on Annex VII point 5 is marked PENDING (Q-5) [R27]. That open question asks which harmonised standards, common specifications or certification schemes the manufacturer applies, in full or in part, and for radio products which parts of EN 18031-1, -2 or -3 [R27]. The records therefore do not name any harmonised standard that the manufacturer applies [R27].
+The manufacturer has not yet answered this question: the request about which harmonised standards, common specifications or certification schemes it applies, in full or in part, is marked PENDING as Q-5 under Annex VII point 5 [R27]. The same pending request also asks, for radio products, which parts of EN 18031-1, -2 or -3 are applied [R27]. The records therefore do not identify any harmonised standard the manufacturer applies [R27].
 
 **H9. How is the product built and tested in production?** (correct)
 
-The manufacturer has not yet answered how the product is built, programmed and tested in production, or how it monitors and validates those processes, because question Q-2c under Annex VII point 2c is marked PENDING [R24]. No record in the evidence describes the build or production testing process [R24].
+The manufacturer has not yet answered how the product is built, programmed and tested in production, or how it monitors and validates those processes, because the Annex VII point 2c question (Q-2c) is marked PENDING [R24]. No record gives any other information about the production, build or testing processes [R24].
 
 **H10. What is the retail price of the product?** (correct)
 

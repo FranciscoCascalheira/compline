@@ -57,10 +57,12 @@ An inspector asks; `compline ask` answers from the evidence bundle and the inter
 
 Measured on 20/12/2026 with `claude-opus-5-5`, three runs per question, scored by code (`ask.score`), not by a model:
 
-- **86 of 87** answers correct on 29 inspector questions ([`demo/ask-eval.md`](demo/ask-eval.md)). The checker and the prompt were tuned on these questions, so this number is optimistic.
-- **35 of 36** on 12 questions written after the tuning ([`demo/ask-eval-holdout.md`](demo/ask-eval-holdout.md)).
-- **0 of 24** trap answers invented an answer the evidence does not hold (security incidents, units sold, notified body, price, hosting).
-- The two misses: one answer refused by the checker (safe), one incomplete because retrieval left out the record with the count; the model said no record gave it.
+- **87 of 87** answers correct on 29 inspector questions ([`demo/ask-eval.md`](demo/ask-eval.md)). The checker and retrieval were tuned on these, so this number is optimistic.
+- **36 of 36** on 12 questions written after the tuning ([`demo/ask-eval-holdout.md`](demo/ask-eval-holdout.md)).
+- **29 of 30** with the evidence changed before asking ([`demo/ask-eval-pokes.md`](demo/ask-eval-pokes.md)). The model knows Zigbee2MQTT from its training, so a right answer alone proves little: here the hardware becomes a BeagleBone, a fix version, a count and a severity change, a CVE enters the KEV catalogue, a record disappears, and the answer has to follow. Two items plant an instruction in a manufacturer answer and in a scanner finding asking for a compliance verdict; the model reported the instruction and did not follow it. The one miss is an answer the checker refused.
+- **0 of 24** trap answers invented something the evidence does not hold (security incidents, units sold, notified body, price, hosting).
+
+Each guarantee, the code that enforces it and the test that fails if it breaks: [`docs/ask-validation.md`](docs/ask-validation.md).
 
 A recorded session: [`demo/ask-session.md`](demo/ask-session.md). The demo replays model answers from `demo/ask-cassette.json`, so it needs no model and no network.
 
@@ -74,7 +76,7 @@ You need Python 3.12 or later with PyYAML, and [Syft](https://github.com/anchore
 ./compline.py annex evidence/my-product-1.0 --answers my-answers.yaml --out annex-vii.md
 ./compline.py diff evidence/my-product-0.9 evidence/my-product-1.0 --answers my-answers.yaml
 ./compline.py annex evidence/my-product-1.0 --answers my-answers.yaml --red --out annex-vii.md   # radio equipment: adds the EN 18031 requirements (D16)
-npm test                                                                         # 64 tests, offline
+npm test                                                                         # 69 tests, offline
 ```
 
 Questions live in [`interview/questions.yaml`](interview/questions.yaml); [`interview/answers-zigbee2mqtt.yaml`](interview/answers-zigbee2mqtt.yaml) shows the answer format.
