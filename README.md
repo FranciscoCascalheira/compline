@@ -40,6 +40,30 @@ The demo rebuilds everything from the evidence bundles in `evidence/`, so it nee
 
 These numbers describe an open-source project read from its public documentation, not a customer's product, and not an interview with its maintainers.
 
+## Ask the evidence instead of reading it
+
+An inspector asks; `compline ask` answers from the evidence bundle and the interview, and nothing else ([D17](docs/decisions.md)).
+
+```bash
+./compline.py ask evidence/zigbee2mqtt-2.14.2-code "Does the container image run the program as root?" --answers interview/answers-zigbee2mqtt.yaml --log session.jsonl
+./compline.py ask evidence/zigbee2mqtt-2.14.2-code --answers interview/answers-zigbee2mqtt.yaml --why R367   # artefact, SHA-256, file:line at the commit
+./compline.py ask --verify-log session.jsonl                                                                # names the first line changed
+./compline.py ask --render session.jsonl --out session.md                                                   # the session, ending with the hash to sign
+```
+
+- Every sentence ends with the records it rests on; a deterministic check refuses a sentence without a record, a record that was not shown, a number or identifier the cited records do not contain, and any verdict (conforms, compliant, secure, actively exploited). One retry, then the answer is refused, not shown.
+- When the evidence is silent, the answer is "not in the evidence", with the interview question that would settle it; a PENDING interview question is reported as pending.
+- The model reads; it writes no part of the technical file. Every session is a hash chain an engineer can sign.
+
+Measured on 20/12/2026 with `claude-opus-5-5`, three runs per question, scored by code (`ask.score`), not by a model:
+
+- **86 of 87** answers correct on 29 inspector questions ([`demo/ask-eval.md`](demo/ask-eval.md)). The checker and the prompt were tuned on these questions, so this number is optimistic.
+- **35 of 36** on 12 questions written after the tuning ([`demo/ask-eval-holdout.md`](demo/ask-eval-holdout.md)).
+- **0 of 24** trap answers invented an answer the evidence does not hold (security incidents, units sold, notified body, price, hosting).
+- The two misses: one answer refused by the checker (safe), one incomplete because retrieval left out the record with the count; the model said no record gave it.
+
+A recorded session: [`demo/ask-session.md`](demo/ask-session.md). The demo replays model answers from `demo/ask-cassette.json`, so it needs no model and no network.
+
 ## Use it on your repository
 
 You need Python 3.12 or later with PyYAML, and [Syft](https://github.com/anchore/syft) and [Grype](https://github.com/anchore/grype) on your `PATH` (or `SYFT_BIN` and `GRYPE_BIN`).
@@ -50,7 +74,7 @@ You need Python 3.12 or later with PyYAML, and [Syft](https://github.com/anchore
 ./compline.py annex evidence/my-product-1.0 --answers my-answers.yaml --out annex-vii.md
 ./compline.py diff evidence/my-product-0.9 evidence/my-product-1.0 --answers my-answers.yaml
 ./compline.py annex evidence/my-product-1.0 --answers my-answers.yaml --red --out annex-vii.md   # radio equipment: adds the EN 18031 requirements (D16)
-npm test                                                                         # 30 tests, offline
+npm test                                                                         # 64 tests, offline
 ```
 
 Questions live in [`interview/questions.yaml`](interview/questions.yaml); [`interview/answers-zigbee2mqtt.yaml`](interview/answers-zigbee2mqtt.yaml) shows the answer format.
@@ -59,9 +83,10 @@ Questions live in [`interview/questions.yaml`](interview/questions.yaml); [`inte
 
 | File | What it is |
 | --- | --- |
-| `compline.py` | The command line: `scan`, `annex`, `interview`, `diff`. |
+| `compline.py` | The command line: `scan`, `annex`, `interview`, `diff`, `review`, `ask`. |
+| `ask.py`, `test_ask.py` | `compline ask`: records, retrieval, the checker, `--why`, the hash-chained log and the evaluation (D17). |
 | `evidence/` | Evidence bundles for Zigbee2MQTT 2.13.0 and 2.14.2: gzipped artefacts plus `manifest.json` with their SHA-256. |
-| `interview/` | The question bank and the demo answers. |
+| `interview/` | The question bank, the demo answers, and the inspector questions for `ask --eval`. |
 | `demo.sh`, `demo/` | The offline demo and the output of a run. |
 | `test_compline.py` | One test per command, parity over every Annex VII point, and tests that the checks themselves fail on broken input. |
 | `docs/decisions.md` | Numbered decisions; the code cites them as D1 to D13. |
@@ -73,7 +98,9 @@ Questions live in [`interview/questions.yaml`](interview/questions.yaml); [`inte
 - The runtime and development split reads npm and pnpm lockfiles only; other ecosystems count every package ([D11](docs/decisions.md)).
 - Embedded C firmware: components declared in ESP-IDF (`dependencies.lock`, `idf_component.yml`, the SDK tag in CI or Docker), Zephyr (`west.yml`), git submodules and PlatformIO (`platformio.ini`) are added to the SBOM; pinned versions of ESP-IDF, Zephyr and ten common C libraries are matched against known vulnerabilities ([D14, D15](docs/decisions.md)). Code copied into the repository without a manifest, Yocto and Buildroot are not read yet; those need the interview.
 - KEV membership is a public signal of exploitation, not the Article 14 test ([D10](docs/decisions.md)).
-- No language model writes any part of the file yet ([D12](docs/decisions.md)).
+- No language model writes any part of the file ([D12, D17](docs/decisions.md)). `compline ask` lets a model answer questions about the evidence, checked sentence by sentence.
+- `ask` retrieves records by words and identifiers (BM25), not by meaning; a question worded far from the records can miss one, and the answer then says less, not something false.
+- `ask` does not see incidents, corrective actions or findings from other scanners (Snyk, Wiz) until they are imported into the bundle.
 
 ## Team
 

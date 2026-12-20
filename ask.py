@@ -449,7 +449,7 @@ def render_log(path):
             lines += [e['text'], '', 'Cited:', '']
             lines += [f"- `{c['id']}` {c['kind']}, {c['from']}: {c['text']}" for c in e['cited']]
         elif e['status'] == 'abstained':
-            lines.append(f"Not in the evidence. The interview question that would answer it: `{e['question_id']}`.")
+            lines.append(f"Not in the evidence. The interview question that would answer it: {('`' + e['question_id'] + '`') if e['question_id'] else 'none in the bank; add one'}.")
         else:
             lines += ['Refused by the checker:', ''] + [f'- {p}' for p in e['problems']]
         lines += ['', f"<sub>{e['time']} · {e['tries']} model call(s) · line hash `{e['hash'][:16]}`</sub>", '']
