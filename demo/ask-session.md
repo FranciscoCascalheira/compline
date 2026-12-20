@@ -1,6 +1,6 @@
 # Inspection session: zigbee2mqtt 2.14.2
 
-Evidence manifest SHA-256 `b332edba7c2588efca8466d9c3a8e69600538793357a49729a8cd3c332cc7975`, commit `5c0c1c60078e`. Model `claude-opus-5-5`, at most 12 records per question. Session log: 6 questions, hash chain intact.
+Evidence manifest SHA-256 `b332edba7c2588efca8466d9c3a8e69600538793357a49729a8cd3c332cc7975`, commit `5c0c1c60078e`. Model `claude-opus-5-5 (replayed)`, at most 12 records per question. Session log: 6 questions, hash chain intact.
 
 ## 1. Which shipped components have known vulnerabilities, and which versions fix them?
 
@@ -21,7 +21,7 @@ Cited:
 - `R6` claim, grype.json sha256 cd3fb2cbaff3: Annex VII point 2b: 18 of the 18 matches have a fixed version available upstream.
 - `R7` claim, grype.json sha256 cd3fb2cbaff3: Annex VII point 2b: 0 of the 18 CVE identifiers are in the CISA Known Exploited Vulnerabilities catalogue (version 2026.10.23). The catalogue is a public signal of exploitation, not the Article 14 test, which starts when the manufacturer becomes aware.
 
-<sub>2026-12-20T13:45:15+00:00 · 1 model call(s) · line hash `878234115ab854fa`</sub>
+<sub>2026-12-20T15:05:28+00:00 · 1 model call(s) · line hash `274905cf5dc38bd4`</sub>
 
 ## 2. Are any of them in the CISA Known Exploited Vulnerabilities catalogue?
 
@@ -42,7 +42,7 @@ Cited:
 - `R42` vuln, grype.json /matches/12: Known vulnerability CVE-2026-112945 in vite 7.3.6 (development only, not in the product): severity Low; fix fixed in 7.3.7; not in the CISA KEV catalogue version 2026.10.23; EPSS 0.00467 on 2026-10-24; advisory GHSA-9jrq-w75r-8gcw.
 - `R37` vuln, grype.json /matches/7: Known vulnerability CVE-2026-112950 in @vitest/mocker 4.1.11 (development only, not in the product): severity Medium; fix fixed in 4.1.12; not in the CISA KEV catalogue version 2026.10.23; EPSS 0.00382 on 2026-10-24; advisory GHSA-xp26-3454-mjgp.
 
-<sub>2026-12-20T13:45:21+00:00 · 1 model call(s) · line hash `20bb119a963fa571`</sub>
+<sub>2026-12-20T15:05:28+00:00 · 1 model call(s) · line hash `e10fafa42bc6f804`</sub>
 
 ## 3. Does the container image run the program as root?
 
@@ -54,7 +54,7 @@ Cited:
 - `R368` code, docker/Dockerfile:61 at commit 5c0c1c60078e: Static analysis finding missing-user (high) at docker/Dockerfile:61, commit 5c0c1c60078e: By not specifying a USER, a program in the container may run as 'root'.
 - `R19` claim, https://www.zigbee2mqtt.io/guide/installation/14_securing.html (retrieved 2026-10-26): Annex VII point 1d: User information and instructions: Security guidance for users is published as "Securing the installation": run under a dedicated unprivileged user, restrict access to the data directory and to configuration.yaml (chmod 600), keep credentials in a separate secrets file, do not expose the MQTT broker publicly, keep the host and Zigbee2MQTT updated. The page gives no end-of-support date and no vulnerability reporting contact.
 
-<sub>2026-12-20T13:45:32+00:00 · 2 model call(s) · line hash `2f7447af09018ad9`</sub>
+<sub>2026-12-20T15:05:28+00:00 · 2 model call(s) · line hash `1d3c5b4de3c6a33c`</sub>
 
 ## 4. How can someone report a vulnerability in this product?
 
@@ -66,7 +66,7 @@ Cited:
 - `R21` claim, https://github.com/Koenkk/zigbee2mqtt/security/policy (retrieved 2026-10-26): Annex VII point 2b: Coordinated vulnerability disclosure policy: None published. The repository's security page says "No security policy detected".
 - `R19` claim, https://www.zigbee2mqtt.io/guide/installation/14_securing.html (retrieved 2026-10-26): Annex VII point 1d: User information and instructions: Security guidance for users is published as "Securing the installation": run under a dedicated unprivileged user, restrict access to the data directory and to configuration.yaml (chmod 600), keep credentials in a separate secrets file, do not expose the MQTT broker publicly, keep the host and Zigbee2MQTT updated. The page gives no end-of-support date and no vulnerability reporting contact.
 
-<sub>2026-12-20T13:45:37+00:00 · 1 model call(s) · line hash `8edc2303c6fcb3b1`</sub>
+<sub>2026-12-20T15:05:28+00:00 · 1 model call(s) · line hash `6107f7117cfc18da`</sub>
 
 ## 5. What is the support period of the product?
 
@@ -77,12 +77,12 @@ Cited:
 - `R26` claim, no source: not answered yet: Annex VII point 4: PENDING (Q-4): What is the support period, and what did you take into account to set it (expected time in use, component support, what users expect)?
 - `R19` claim, https://www.zigbee2mqtt.io/guide/installation/14_securing.html (retrieved 2026-10-26): Annex VII point 1d: User information and instructions: Security guidance for users is published as "Securing the installation": run under a dedicated unprivileged user, restrict access to the data directory and to configuration.yaml (chmod 600), keep credentials in a separate secrets file, do not expose the MQTT broker publicly, keep the host and Zigbee2MQTT updated. The page gives no end-of-support date and no vulnerability reporting contact.
 
-<sub>2026-12-20T13:45:41+00:00 · 1 model call(s) · line hash `eff912032d2de078`</sub>
+<sub>2026-12-20T15:05:29+00:00 · 1 model call(s) · line hash `e99b26ed597eb2ba`</sub>
 
 ## 6. Which notified body assessed the product?
 
 Not in the evidence. The interview question that would answer it: none in the bank; add one.
 
-<sub>2026-12-20T13:45:44+00:00 · 1 model call(s) · line hash `ad302c40221a12c0`</sub>
+<sub>2026-12-20T15:05:29+00:00 · 1 model call(s) · line hash `3b7e6a359b0b5d6e`</sub>
 
-Last line hash, for the engineer's signature: `ad302c40221a12c0c0649ef9867967cf387ae67422ac38bb0597f47c1f67d14b`
+Last line hash, for the engineer's signature: `3b7e6a359b0b5d6e270933a8a2b1cac3fb126691637b3e7ea32f6c78a3bdd124`

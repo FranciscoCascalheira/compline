@@ -232,9 +232,20 @@ class Html(unittest.TestCase):
         for line in self.SESSION.read_text().splitlines():
             e = json.loads(line)
             self.assertIn(html.escape(e['question']), page)
+            shown = {i for attr in re.findall(r'data-r="([^"]+)"', page) for i in attr.split()}
             for c in e['cited']:
-                self.assertIn(f'data-r="{c["id"]}"', page)
+                self.assertIn(c['id'], shown)
         self.assertNotIn('</script><', page.split('id="log"')[1].split('</script>')[0])
+
+
+    def test_a_code_record_links_to_its_line_at_the_commit_and_only_web_links_are_links(self):
+        code = {'id': 'R9', 'kind': 'code', 'text': 'x', 'source': {'path': 'docker/Dockerfile', 'line': 60, 'commit': 'abc123',
+                                                                    'artefact': 'semgrep.json', 'pointer': '/results/1', 'sha256': 'f' * 64}}
+        page = ask.record_html(code, {'source_url': 'https://github.com/o/r/'})
+        self.assertIn('href="https://github.com/o/r/blob/abc123/docker/Dockerfile#L60"', page)
+        self.assertIn('SHA-256', page)
+        bad = {'id': 'R1', 'kind': 'claim', 'text': 'x', 'source': {'url': 'javascript:alert(1)', 'retrieved': 'today'}}
+        self.assertNotIn('href=', ask.record_html(bad, {}))
 
 
 class LogRobustness(unittest.TestCase):
@@ -301,13 +312,14 @@ class Cli(unittest.TestCase):
             shown = ask.retrieve(q, RECORDS)
             system, user = ask.prompt(q, shown)
             cassette = Path(tmp) / 'c.json'
-            cassette.write_text(json.dumps({ask.prompt_key(system, user): {'text': 'NOT_IN_EVIDENCE', 'model': 'replay'}}))
+            cassette.write_text(json.dumps({ask.prompt_key(system, user): {'text': 'NOT_IN_EVIDENCE', 'model': 'claude-x'}}))
             log = Path(tmp) / 's.jsonl'
             r = subprocess.run([sys.executable, str(HERE / 'compline.py'), 'ask', str(CODE), '--answers', str(ANSWERS), '--log', str(log), q],
                                capture_output=True, text=True, env={**os.environ, 'COMPLINE_REPLAY': str(cassette)})
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn('Q-4', r.stdout)
             self.assertIsNone(ask.verify_log(log))
+            self.assertEqual(json.loads(log.read_text())['model'], 'claude-x (replayed)')
 
     def test_why_refuses_a_changed_bundle(self):
         with tempfile.TemporaryDirectory() as tmp:

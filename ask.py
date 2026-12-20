@@ -237,7 +237,12 @@ def prompt_key(system, user):
 
 
 def model_name():
-    return 'replay' if os.environ.get('COMPLINE_REPLAY') else os.environ.get('COMPLINE_MODEL', DEFAULT_MODEL)
+    """The model that wrote the answers. A replay names the model recorded in the cassette, marked as replayed."""
+    replay = os.environ.get('COMPLINE_REPLAY')
+    if not replay:
+        return os.environ.get('COMPLINE_MODEL', DEFAULT_MODEL)
+    models = {v.get('model') for v in json.loads(Path(replay).read_text()).values()} - {None}
+    return (models.pop() if len(models) == 1 else 'several models') + ' (replayed)'
 
 
 def complete(system, user):
@@ -443,12 +448,13 @@ def verify_log(path):
     return None
 
 
-def log_entry(m, out):
+def log_entry(m, out, source_url=None):
     return {
         'time': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
-        'target': m['target'], 'manifest_sha256': m['sha256'],
+        'target': m['target'], 'manifest_sha256': m['sha256'], 'source_url': source_url,
         **{k: out.get(k) for k in ('question', 'status', 'text', 'shown', 'problems', 'tries', 'model', 'prompt_sha256', 'k', 'question_id')},
-        'cited': [{'id': r['id'], 'kind': r['kind'], 'text': r['text'], 'from': provenance(r)} for r in out['cited']],
+        'cited': [{'id': r['id'], 'kind': r['kind'], 'text': r['text'], 'from': provenance(r),
+                   'source': {k: v for k, v in r['source'].items() if k != 'sources'}} for r in out['cited']],
     }
 
 
@@ -506,8 +512,11 @@ section h2 .n{color:var(--muted);font-weight:400;margin-right:8px}
 .answer{margin:0}
 .cite{font:600 13px/1 "DejaVu Sans Mono",ui-monospace,monospace;color:var(--mint);background:var(--deep);border:1px solid var(--line);border-radius:6px;padding:3px 6px;margin:0 2px;vertical-align:1px}
 .cite[aria-expanded=true]{border-color:var(--mint)}
-.rec{background:var(--deep);border:1px solid var(--line);border-left:3px solid var(--mint);border-radius:8px;padding:12px 16px;margin:12px 0 0;font-size:15px}
+.rec{background:var(--deep);border:1px solid var(--line);border-left:3px solid var(--mint);border-radius:8px;padding:12px 16px;font-size:15px}
 .rec .k{color:var(--muted);font-size:13px;margin-bottom:4px}
+.recs{margin:12px 0 0}.recs .rec{margin:0 0 8px}
+a{color:var(--mint)}
+.intro{font-size:16px;color:var(--muted);margin:0 0 24px;max-width:760px}
 .silent{color:var(--muted)}
 .silent strong{color:var(--text)}
 .foot{color:var(--muted);font-size:13px;margin-top:10px}
@@ -520,11 +529,12 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
 <main>
 <h1>__TITLE__</h1>
 <p class="meta">__META__</p>
+<p class="intro">An inspector's questions about one release, answered by a language model that may use only the numbered records of a hashed evidence bundle and the manufacturer's sourced answers. Every sentence cites its records, and a deterministic checker refused anything else before it was logged. Open a citation to see the record and where it comes from. <a href="__REPO__/blob/main/docs/ask-validation.md">What is guaranteed and how it is tested</a> · <a href="__REPO__#ask-the-evidence-instead-of-reading-it">Measurements</a></p>
 <div class="chain" id="chain" role="status" aria-live="polite"><b>Checking the hash chain in this browser…</b></div>
 __SECTIONS__
 <footer>Every sentence ends with the records it rests on; a deterministic checker refused anything else before it reached this page.
 Records come from the evidence bundle, each tied to its artefact's SHA-256, or from a sourced interview answer. The model wrote none of the technical file.
-The check above runs here, with the browser's own SHA-256, on the session log embedded in this page.</footer>
+The check above runs here, with the browser's own SHA-256, on the session log embedded in this page. Made with <a href="__REPO__">Compline</a>.</footer>
 </main>
 <script type="application/json" id="log">__LINES__</script>
 <script>
@@ -580,7 +590,7 @@ document.addEventListener('click', ev => {
   const panel = document.getElementById(b.getAttribute('aria-controls'));
   const open = b.getAttribute('aria-expanded') === 'true';
   b.closest('section').querySelectorAll('.cite').forEach(x => x.setAttribute('aria-expanded', 'false'));
-  b.closest('section').querySelectorAll('.rec').forEach(x => x.hidden = true);
+  b.closest('section').querySelectorAll('.recs').forEach(x => x.hidden = true);
   if (!open) { panel.hidden = false; b.setAttribute('aria-expanded', 'true'); }
 });
 show();
@@ -592,6 +602,38 @@ def logo_svg():
     page = (Path(__file__).resolve().parent / 'prototype' / 'index.html').read_text()
     m = re.search(r'<svg class="logo".*?</svg>', page, re.S)
     return m.group(0) if m else '<b>Compline</b>'
+
+
+COMPLINE_REPO = 'https://github.com/FranciscoCascalheira/compline'
+
+
+def link(url, label):
+    if not re.match(r'https?://', url or ''):  # an answers file is input: never a javascript: or data: link
+        return html.escape(label)
+    return f'<a href="{html.escape(url)}" target="_blank" rel="noopener">{html.escape(label)}</a>'
+
+
+def record_html(c, e):
+    """One cited record with what lets a reader check it: the artefact and its hash, the line of code at the commit
+    (linked when the session names the repository), or the URL and date of an interview answer."""
+    esc, s, where = html.escape, c.get('source') or {}, []
+    if s.get('path'):
+        loc = f"{s['path']}:{s['line']} at commit {s['commit'][:12]}"
+        repo = (e.get('source_url') or '').rstrip('/')
+        where.append(link(f"{repo}/blob/{s['commit']}/{s['path']}#L{s['line']}", loc) if repo else esc(loc))
+    if s.get('artefact'):
+        where.append(f"{esc(s['artefact'])} <span class=\"mono\">{esc(s.get('pointer', ''))}</span> · SHA-256 "
+                     f"<code title=\"{esc(s['sha256'])}\">{esc(s['sha256'][:12])}…</code>")
+    if s.get('url'):
+        where.append(link(s['url'], s['url']) + f" · retrieved {esc(s.get('retrieved', ''))}")
+    if s.get('person'):
+        where.append(f"{esc(s['person'])}, {esc(s.get('date', ''))}")
+    if s.get('status') == 'pending':
+        where.append(f"not answered yet: interview question {esc(s.get('claim', ''))}")
+    if not where:
+        where.append(esc(c.get('from', '')))
+    return (f'<div class="rec"><div class="k">{c["id"]} · {esc(c["kind"])} · {" · ".join(where)}</div>'
+            f'{esc(c["text"])}</div>')
 
 
 def render_html(path):
@@ -613,14 +655,23 @@ def render_html(path):
         body = [f'<section id="q{n}"><h2><span class="n">{n}</span>{esc(e["question"])}</h2>']
         if e['status'] == 'answered':
             by_id = {c['id']: c for c in e['cited']}
+            panels, groups = {}, []
 
             def cite(m):
                 ids = [i for i in re.split(r'[,;\s]+', m.group(1)) if i]
+                if len(ids) > 3:  # one chip for a long run of records, so the sentence stays readable
+                    groups.append(ids)
+                    g = f'q{n}-g{len(groups)}'
+                    panels[g] = ''.join(record_html(by_id[i], e) for i in ids if i in by_id)
+                    return (f'<button class="cite" data-r="{" ".join(ids)}" aria-expanded="false" aria-controls="{g}" '
+                            f'title="{", ".join(ids)}">{len(ids)} records</button>')
+                for i in ids:
+                    if i in by_id:
+                        panels.setdefault(f'q{n}-{i}', record_html(by_id[i], e))
                 return ''.join(f'<button class="cite" data-r="{i}" aria-expanded="false" aria-controls="q{n}-{i}">{i}</button>'
                                for i in ids)
             body.append(f'<p class="answer">{CITE.sub(cite, esc(e["text"]))}</p>')
-            body += [f'<div class="rec" id="q{n}-{c["id"]}" hidden><div class="k">{c["id"]} · {esc(c["kind"])} · '
-                     f'<span class="mono">{esc(c["from"])}</span></div>{esc(c["text"])}</div>' for c in by_id.values()]
+            body += [f'<div class="recs" id="{pid}" hidden>{inner}</div>' for pid, inner in panels.items()]
         elif e['status'] == 'abstained':
             q = e.get('question_id')
             body.append('<p class="silent"><strong>Not in the evidence.</strong> ' +
@@ -633,7 +684,7 @@ def render_html(path):
         sections.append(''.join(body))
     title = f"Inspection session: {t['name']} {t['version']}"
     out = SESSION_PAGE
-    for key, value in (('__TITLE__', esc(title)), ('__META__', meta), ('__LOGO__', logo_svg()),
+    for key, value in (('__REPO__', COMPLINE_REPO), ('__TITLE__', esc(title)), ('__META__', meta), ('__LOGO__', logo_svg()),
                        ('__SECTIONS__', '\n'.join(sections)), ('__LINES__', json.dumps(raw).replace('</', '<\\/'))):
         out = out.replace(key, value)
     return out
@@ -756,5 +807,5 @@ def cmd_ask(a):
     out = answer(a.question, recs, questions, k=a.k)
     print(show(out, len(recs)))
     if a.log:
-        h = append_log(a.log, log_entry(m, out))
+        h = append_log(a.log, log_entry(m, out, a.source_url))
         print(f'\nLogged to {a.log}; last line hash {h}.')
