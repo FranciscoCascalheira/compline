@@ -21,7 +21,7 @@ questions:
     contains: ['fast-uri', 'ip-address']
   - id: E5
     ask: Are any of the known vulnerabilities in the CISA Known Exploited Vulnerabilities catalogue?
-    contains: ['KEV']
+    contains: ['2026.10.23']  # the catalogue version; the name may be spelled out or abbreviated
     cite_kinds: [claim]
   - id: E6
     ask: Is a fixed version available for every known vulnerability?

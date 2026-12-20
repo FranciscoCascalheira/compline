@@ -207,9 +207,13 @@ def check(answer, shown):
         if unknown:
             problems.append(f"sentence {n} cites {', '.join(unknown)}, which you were not shown")
         cited = ' '.join(by_id[i]['text'] for i in ids if i in by_id)
-        for num in sorted(set(re.findall(r'\d+(?:\.\d+)*', CITE.sub('', s)))):
+        bare = CITE.sub('', s)
+        for num in sorted(set(re.findall(r'(?<![\w.])\d+(?:\.\d+)*(?!\w)', bare))):  # digits inside a word are not a number
             if not mentions(cited, num):
                 problems.append(f'sentence {n} states {num}, which the records it cites do not contain')
+        for ident in sorted(set(re.findall(r'(?<![\w-])(?=[\w-]*\d)(?=[\w-]*[A-Za-z])[\w-]{6,}', bare))):  # hashes, advisories
+            if ident.lower() not in cited.lower():
+                problems.append(f'sentence {n} names {ident}, which the records it cites do not contain')
         for pattern, why in FORBIDDEN:
             if pattern.search(s):
                 problems.append(f'sentence {n} {why}')
@@ -281,14 +285,23 @@ def _cli(system, user, model):
 
 # ---------------------------------------------------------------- answer
 
+GENERIC = {'security', 'cybersecurity', 'vulnerability', 'vulnerabilities'}  # in most of the bank: they pick no question
+
+
 def nearest_question(question, questions):
     """The interview question whose label and wording share most with the inspector's question."""
-    q = set(tokens(question))
+    q = set(tokens(question)) - GENERIC
 
     def score(item):
         return 3 * len(q & set(tokens(item['label']))) + len(q & set(tokens(item['ask'])))
     best = max(questions['questions'], key=score)
-    return best if score(best) else None
+    return best if q & set(tokens(best['label'])) else None  # a label word must match, or none is named
+
+
+def settle(text):
+    """An abstention on a line of its own wins over anything around it: saying less can never mislead."""
+    text = text.strip()
+    return NOT_IN_EVIDENCE if NOT_IN_EVIDENCE in (line.strip() for line in text.splitlines()) else text
 
 
 def answer(question, recs, questions, complete=None, k=12):
@@ -300,12 +313,12 @@ def answer(question, recs, questions, complete=None, k=12):
         q = nearest_question(question, questions)
         return {'question': question, 'text': NOT_IN_EVIDENCE, 'shown': [], 'cited': [], 'problems': [], 'tries': 0,
                 'model': None, 'prompt_sha256': None, 'k': k, 'status': 'abstained', 'question_id': q and q['id'], 'interview': q}
-    text, tries = call(system, user).strip(), 1
+    text, tries = settle(call(system, user)), 1
     problems = check(text, shown)
     if problems:
         retry = (f'{user}\n\nYour previous answer was refused by the checker:\n' + '\n'.join(f'- {p}' for p in problems)
                  + f'\n\nPrevious answer:\n{text}\n\nAnswer again, following every rule.')
-        text, tries = call(system, retry).strip(), 2
+        text, tries = settle(call(system, retry)), 2
         problems = check(text, shown)
     by_id = {r['id']: r for r in shown}
     cited = [by_id[i] for i in dict.fromkeys(i.strip() for g in CITE.findall(text) for i in g.split(',')) if i in by_id]
@@ -487,7 +500,7 @@ def render_eval(results, m, runs, k):
     lines += ['', '## Answers of the first run', '']
     for r in results:
         o = r['outs'][0]
-        text = o['text'] if o['status'] != 'abstained' else f"Not in the evidence; interview question {o.get('question_id')}."
+        text = o['text'] if o['status'] != 'abstained' else f"Not in the evidence; interview question {o.get('question_id') or 'none in the bank'}."
         if o['status'] == 'refused':
             text = 'Refused: ' + '; '.join(o['problems'])
         lines += [f"**{r['item']['id']}. {r['item']['ask']}** ({r['scores'][0]})", '', text, '']

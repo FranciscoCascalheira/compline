@@ -96,6 +96,11 @@ class Check(unittest.TestCase):
     def test_a_number_from_another_record_than_the_one_cited_is_refused(self):
         self.assertTrue(ask.check('fast-uri has 18 matches [R1].', self.shown))
 
+    def test_digits_inside_an_identifier_are_not_numbers_but_the_identifier_must_be_in_the_record(self):
+        shown = [rec('R1', 'zigbee2mqtt 2.14.2, commit 5c0c1c60078e; advisory GHSA-58mr-gqgx-xq4g.')]
+        self.assertEqual(ask.check('The assessed commit is 5c0c1c60078e, advisory GHSA-58mr-gqgx-xq4g [R1].', shown), [])
+        self.assertTrue(any('9d9d9d9d' in p for p in ask.check('The assessed commit is 9d9d9d9d [R1].', shown)))
+
     def test_forbidden_verdicts_are_refused(self):
         for bad in ('The product conforms to Annex I [R1].', 'It is compliant [R1].', 'fast-uri is actively exploited [R1].', 'The product is secure [R1].'):
             self.assertTrue(ask.check(bad, self.shown), bad)
@@ -130,6 +135,18 @@ class Answer(unittest.TestCase):
                          complete=lambda s, u: 'NOT_IN_EVIDENCE')
         self.assertEqual(out['status'], 'abstained')
         self.assertEqual(out['question_id'], 'Q-4')
+
+    def test_a_bare_abstention_line_counts_even_after_a_note(self):
+        out = ask.answer('What is the support period of the product?', RECORDS, compline.read_yaml(compline.QUESTIONS),
+                         complete=lambda s, u: 'Rule 6 applies here.\n\nNOT_IN_EVIDENCE')
+        self.assertEqual(out['status'], 'abstained')
+        self.assertEqual(out['text'], 'NOT_IN_EVIDENCE')
+
+    def test_no_interview_question_is_named_on_a_generic_word_alone(self):
+        bank = compline.read_yaml(compline.QUESTIONS)
+        self.assertIsNone(ask.nearest_question('Have there been security incidents with this product?', bank))
+        self.assertIsNone(ask.nearest_question('How many units were sold in the European Union?', bank))
+        self.assertEqual(ask.nearest_question('What is the support period?', bank)['id'], 'Q-4')
 
     def test_replay_reads_the_cassette_and_fails_loudly_on_a_miss(self):
         with tempfile.TemporaryDirectory() as tmp:
