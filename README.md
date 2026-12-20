@@ -64,7 +64,7 @@ Measured on 20/12/2026 with `claude-opus-5-5`, three runs per question, scored b
 
 Each guarantee, the code that enforces it and the test that fails if it breaks: [`docs/ask-validation.md`](docs/ask-validation.md).
 
-A recorded session: [`demo/ask-session.md`](demo/ask-session.md). The demo replays model answers from `demo/ask-cassette.json`, so it needs no model and no network.
+A recorded session, as a page: [open it](https://franciscocascalheira.github.io/compline/demo/ask-session.html) ([`demo/ask-session.html`](demo/ask-session.html), also as [Markdown](demo/ask-session.md)). Each citation opens its record and source; the page re-checks the hash chain with the browser's own SHA-256 and lets you change one letter to watch it break. `--render session.jsonl --out session.html` makes the same page from any session. The demo replays model answers from `demo/ask-cassette.json`, so it needs no model and no network.
 
 ## Use it on your repository
 

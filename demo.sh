@@ -54,5 +54,6 @@ if python3 compline.py ask --verify-log "$tmp/session.jsonl"; then
   exit 1
 fi
 python3 compline.py ask --render demo/ask-session.jsonl --out "$OUT/ask-session.md"
+python3 compline.py ask --render demo/ask-session.jsonl --out "$OUT/ask-session.html"   # citations open their records; the browser re-checks the chain
 
 printf '\nDemo finished in %s s. Files in %s/\n' "$SECONDS" "$OUT"

@@ -2,6 +2,7 @@
 
 Run: python3 -m unittest -v  (offline: a fake model and a replay cassette; no network)
 """
+import html
 import json
 import re
 import os
@@ -212,6 +213,28 @@ class Log(unittest.TestCase):
             lines[1] = lines[1].replace('a1', 'a1 edited')
             log.write_text('\n'.join(lines) + '\n')
             self.assertEqual(ask.verify_log(log), 2)
+
+
+class Html(unittest.TestCase):
+    SESSION = HERE / 'demo' / 'ask-session.jsonl'
+
+    def test_a_line_without_its_hash_member_hashes_to_that_hash(self):
+        # the page verifies the chain in the browser on the raw bytes; this is what makes that possible
+        import hashlib
+        for line in self.SESSION.read_text().splitlines():
+            h = json.loads(line)['hash']
+            self.assertEqual(hashlib.sha256(line.replace(f'"hash": "{h}", ', '', 1).encode()).hexdigest(), h)
+
+    def test_the_page_is_self_contained_and_carries_every_question_and_citation(self):
+        page = ask.render_html(self.SESSION)
+        self.assertNotIn('<script src', page)
+        self.assertNotIn('<link', page)
+        for line in self.SESSION.read_text().splitlines():
+            e = json.loads(line)
+            self.assertIn(html.escape(e['question']), page)
+            for c in e['cited']:
+                self.assertIn(f'data-r="{c["id"]}"', page)
+        self.assertNotIn('</script><', page.split('id="log"')[1].split('</script>')[0])
 
 
 class LogRobustness(unittest.TestCase):

@@ -9,6 +9,7 @@ Every question can be logged in a hash-chained session file for the engineer to 
 """
 import datetime
 import hashlib
+import html
 import json
 import math
 import os
@@ -478,6 +479,166 @@ def render_log(path):
     return '\n'.join(lines) + '\n'
 
 
+SESSION_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ · Compline</title>
+<style>
+:root{--bg:#101D28;--card:#1B2B38;--line:#38505E;--deep:#0A141C;--text:#F4F3ED;--muted:#AFBDC7;--mint:#A8E6D3;--warn:#F2A7A0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 Inter,system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 40px;border-bottom:1px solid var(--line)}
+.logo{height:30px;width:auto;display:block}
+.tagline{color:var(--muted);font-size:15px}
+main{max-width:920px;margin:0 auto;padding:40px 40px 80px}
+h1{font-size:34px;line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}
+.meta{color:var(--muted);font-size:14px;margin:0 0 28px}
+code,.mono{font-family:"DejaVu Sans Mono",ui-monospace,monospace;font-size:.85em}
+.chain{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:0 0 40px}
+.chain.ok{border-color:var(--mint)}.chain.bad{border-color:var(--warn)}
+.chain b{display:block;font-size:18px;margin-bottom:4px}
+.chain .h{color:var(--muted);font-size:13px}.chain .h code{word-break:break-all}
+.chain button{margin-top:12px}
+button{font:inherit;font-size:15px;font-weight:600;background:transparent;color:var(--mint);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--mint);outline:none}
+section{border-top:1px solid var(--line);padding:28px 0}
+section h2{font-size:22px;line-height:1.3;margin:0 0 14px;font-weight:600}
+section h2 .n{color:var(--muted);font-weight:400;margin-right:8px}
+.answer{margin:0}
+.cite{font:600 13px/1 "DejaVu Sans Mono",ui-monospace,monospace;color:var(--mint);background:var(--deep);border:1px solid var(--line);border-radius:6px;padding:3px 6px;margin:0 2px;vertical-align:1px}
+.cite[aria-expanded=true]{border-color:var(--mint)}
+.rec{background:var(--deep);border:1px solid var(--line);border-left:3px solid var(--mint);border-radius:8px;padding:12px 16px;margin:12px 0 0;font-size:15px}
+.rec .k{color:var(--muted);font-size:13px;margin-bottom:4px}
+.silent{color:var(--muted)}
+.silent strong{color:var(--text)}
+.foot{color:var(--muted);font-size:13px;margin-top:10px}
+.bad-line{outline:2px solid var(--warn);outline-offset:-2px;border-radius:12px;padding:28px 22px}
+.changed{background:rgba(242,167,160,.18);border-radius:4px;padding:0 2px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding:24px 0 0}
+@media (max-width:600px){header{padding:16px 20px}main{padding:28px 20px 60px}h1{font-size:26px}.tagline{display:none}section h2{font-size:19px}}
+</style></head><body>
+<header>__LOGO__<span class="tagline">The inspector asks; the evidence answers</span></header>
+<main>
+<h1>__TITLE__</h1>
+<p class="meta">__META__</p>
+<div class="chain" id="chain" role="status" aria-live="polite"><b>Checking the hash chain in this browser…</b></div>
+__SECTIONS__
+<footer>Every sentence ends with the records it rests on; a deterministic checker refused anything else before it reached this page.
+Records come from the evidence bundle, each tied to its artefact's SHA-256, or from a sourced interview answer. The model wrote none of the technical file.
+The check above runs here, with the browser's own SHA-256, on the session log embedded in this page.</footer>
+</main>
+<script type="application/json" id="log">__LINES__</script>
+<script>
+const lines = JSON.parse(document.getElementById('log').textContent);
+const original = lines.slice();
+async function sha256(text) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function verify() {
+  let prev = null;
+  for (let i = 0; i < lines.length; i++) {
+    let e; try { e = JSON.parse(lines[i]); } catch { return i + 1; }
+    const body = lines[i].replace('"hash": "' + e.hash + '", ', '');
+    if (e.prev !== prev || await sha256(body) !== e.hash) return i + 1;
+    prev = e.hash;
+  }
+  return 0;
+}
+async function show(note) {
+  const box = document.getElementById('chain'), broken = await verify();
+  document.querySelectorAll('.bad-line').forEach(x => x.classList.remove('bad-line'));
+  const last = JSON.parse(original[original.length - 1]).hash;
+  if (!broken) {
+    box.className = 'chain ok';
+    box.innerHTML = '<b>Hash chain intact: ' + lines.length + ' questions, each line hashed with the one before.</b>' +
+      '<div class="h">Last line hash, the one the engineer signs: <code>' + last + '</code></div>' +
+      '<button id="tamper">Change one character of question 1 and check again</button>';
+    document.getElementById('tamper').onclick = () => {
+      const e = JSON.parse(lines[0]), q = e.question;
+      const i = q.search(/[a-z]/), edited = q.slice(0, i) + q[i].toUpperCase() + q.slice(i + 1);
+      lines[0] = lines[0].replace(JSON.stringify(q), JSON.stringify(edited));
+      const h = document.querySelector('#q1 h2');
+      h.dataset.signed = h.innerHTML;
+      h.innerHTML = '<span class="n">1</span>' + q.slice(0, i) + '<span class="changed">' + q[i].toUpperCase() + '</span>' + q.slice(i + 1);
+      show();
+    };
+  } else {
+    box.className = 'chain bad';
+    document.getElementById('q' + broken)?.classList.add('bad-line');
+    box.innerHTML = '<b>The chain breaks at line ' + broken + ': that line, or one before it, is not what was signed.</b>' +
+      '<div class="h">This page changed one letter of question 1, highlighted below, in its own copy of the log, as an edit after the session would. Nothing else differs.</div>' +
+      '<button id="restore">Restore the signed log</button>';
+    document.getElementById('restore').onclick = () => {
+      lines.splice(0, lines.length, ...original);
+      const h = document.querySelector('#q1 h2'); if (h.dataset.signed) h.innerHTML = h.dataset.signed;
+      show();
+    };
+  }
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('.cite'); if (!b) return;
+  const panel = document.getElementById(b.getAttribute('aria-controls'));
+  const open = b.getAttribute('aria-expanded') === 'true';
+  b.closest('section').querySelectorAll('.cite').forEach(x => x.setAttribute('aria-expanded', 'false'));
+  b.closest('section').querySelectorAll('.rec').forEach(x => x.hidden = true);
+  if (!open) { panel.hidden = false; b.setAttribute('aria-expanded', 'true'); }
+});
+show();
+</script></body></html>
+"""
+
+
+def logo_svg():
+    page = (Path(__file__).resolve().parent / 'prototype' / 'index.html').read_text()
+    m = re.search(r'<svg class="logo".*?</svg>', page, re.S)
+    return m.group(0) if m else '<b>Compline</b>'
+
+
+def render_html(path):
+    """The session as one self-contained page: each citation opens its record, and the browser re-checks the chain."""
+    broken = verify_log(path)
+    if broken:
+        compline.die(f'{path}: the hash chain breaks at line {broken}; check it with --verify-log before rendering.')
+    raw = Path(path).read_text().splitlines()
+    if not raw:
+        compline.die(f'{path} is empty')
+    entries = [json.loads(x) for x in raw]
+    t, esc = entries[0]['target'], html.escape
+    model = next((e['model'] for e in entries if e['model']), 'none')
+    meta = (f"Evidence manifest SHA-256 <code>{entries[0]['manifest_sha256'][:16]}…</code> · commit "
+            f"<code>{esc(t.get('commit', '')[:12])}</code> · model <code>{esc(model)}</code> · "
+            f"at most {entries[0]['k']} records per question · {esc(entries[0]['time'][:10])}")
+    sections = []
+    for n, e in enumerate(entries, 1):
+        body = [f'<section id="q{n}"><h2><span class="n">{n}</span>{esc(e["question"])}</h2>']
+        if e['status'] == 'answered':
+            by_id = {c['id']: c for c in e['cited']}
+
+            def cite(m):
+                ids = [i for i in re.split(r'[,;\s]+', m.group(1)) if i]
+                return ''.join(f'<button class="cite" data-r="{i}" aria-expanded="false" aria-controls="q{n}-{i}">{i}</button>'
+                               for i in ids)
+            body.append(f'<p class="answer">{CITE.sub(cite, esc(e["text"]))}</p>')
+            body += [f'<div class="rec" id="q{n}-{c["id"]}" hidden><div class="k">{c["id"]} · {esc(c["kind"])} · '
+                     f'<span class="mono">{esc(c["from"])}</span></div>{esc(c["text"])}</div>' for c in by_id.values()]
+        elif e['status'] == 'abstained':
+            q = e.get('question_id')
+            body.append('<p class="silent"><strong>Not in the evidence.</strong> ' +
+                        (f'The interview question that would settle it: <code>{esc(q)}</code>.' if q else
+                         'No interview question covers it yet; the bank needs one.') + '</p>')
+        else:
+            body.append('<p class="silent"><strong>Refused by the checker:</strong> ' + esc('; '.join(e['problems'])) + '</p>')
+        body.append(f'<p class="foot">{esc(e["time"][:19].replace("T", " "))} UTC · {e["tries"]} model call(s) · '
+                    f'line hash <code>{e["hash"][:16]}</code></p></section>')
+        sections.append(''.join(body))
+    title = f"Inspection session: {t['name']} {t['version']}"
+    out = SESSION_PAGE
+    for key, value in (('__TITLE__', esc(title)), ('__META__', meta), ('__LOGO__', logo_svg()),
+                       ('__SECTIONS__', '\n'.join(sections)), ('__LINES__', json.dumps(raw).replace('</', '<\\/'))):
+        out = out.replace(key, value)
+    return out
+
+
 # ---------------------------------------------------------------- eval
 
 def score(item, out):
@@ -568,7 +729,7 @@ def cmd_ask(a):
         print(f'{a.verify_log}: hash chain intact.')
         return
     if a.render:
-        text = render_log(a.render)
+        text = render_html(a.render) if (a.out or '').endswith('.html') else render_log(a.render)
         Path(a.out).write_text(text) if a.out else print(text, end='')
         return
     if not a.evidence:
