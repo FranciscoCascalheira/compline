@@ -81,7 +81,7 @@ def records(m, d, questions, answers):
         fix = v.get('fix', {})
         fixed = f"fix {fix.get('state', 'unknown')}" + (f" in {', '.join(fix['versions'])}" if fix.get('versions') else '')
         epss = max(v.get('epss', []), key=lambda e: e['epss'], default=None)
-        text = (f"{vid} in {a['name']} {a['version']} ({ships(a['name'], a['version'])}): severity {v.get('severity', 'Unknown')}; "
+        text = (f"Known vulnerability {vid} in {a['name']} {a['version']} ({ships(a['name'], a['version'])}): severity {v.get('severity', 'Unknown')}; "
                 f"{fixed}; {'in' if vid in kev else 'not in'} the CISA KEV catalogue version {kev_version}")
         if epss:
             text += f"; EPSS {epss['epss']} on {epss['date']}"

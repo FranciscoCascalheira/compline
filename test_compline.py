@@ -428,6 +428,8 @@ class Demo(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertLess(time.monotonic() - start, 60)
             self.assertTrue(any(Path(tmp).glob('annex-vii-*.md')) and any(Path(tmp).glob('diff-*.md')))
+            self.assertTrue((Path(tmp) / 'ask-session.md').exists())
+            self.assertIn('hash chain intact', r.stdout)
 
 
 if __name__ == '__main__':

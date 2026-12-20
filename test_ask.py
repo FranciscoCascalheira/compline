@@ -62,10 +62,10 @@ class Records(unittest.TestCase):
 
 class Retrieve(unittest.TestCase):
     def test_a_cve_question_ranks_that_cve_first_and_k_holds(self):
-        cve = next(r for r in BY_KIND['vuln'])['text'].split()[0]
+        cve = next(r for r in BY_KIND['vuln'])['text'].split()[2]
         shown = ask.retrieve(f'What is {cve} and is it fixed?', RECORDS, k=5)
         self.assertLessEqual(len(shown), 5)
-        self.assertTrue(shown[0]['text'].startswith(cve))
+        self.assertTrue(shown[0]['text'].startswith(f'Known vulnerability {cve} '))
 
     def test_a_package_question_finds_its_vulnerabilities(self):
         shown = ask.retrieve('Which vulnerabilities affect fast-uri?', RECORDS)
@@ -75,10 +75,11 @@ class Retrieve(unittest.TestCase):
 
 
     def test_a_question_about_shipped_components_reaches_every_shipped_package(self):
-        got = ask.retrieve('Which shipped components have known vulnerabilities, and which versions fix them?', RECORDS)
-        text = ' '.join(r['text'] for r in got)
-        self.assertIn('ip-address', text)
-        self.assertIn('fast-uri', text)
+        for q in ('Which shipped components have known vulnerabilities, and which versions fix them?',
+                  'Which shipped components have known vulnerabilities?'):
+            text = ' '.join(r['text'] for r in ask.retrieve(q, RECORDS) if r['kind'] in ('vuln', 'claim'))
+            self.assertIn('ip-address', text, q)
+            self.assertIn('fast-uri', text, q)
 
 
 class Check(unittest.TestCase):
