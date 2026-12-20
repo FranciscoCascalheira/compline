@@ -74,6 +74,13 @@ class Retrieve(unittest.TestCase):
         self.assertLessEqual(wanted, {r['id'] for r in shown})
 
 
+    def test_a_question_about_shipped_components_reaches_every_shipped_package(self):
+        got = ask.retrieve('Which shipped components have known vulnerabilities, and which versions fix them?', RECORDS)
+        text = ' '.join(r['text'] for r in got)
+        self.assertIn('ip-address', text)
+        self.assertIn('fast-uri', text)
+
+
 class Check(unittest.TestCase):
     shown = [rec('R1', 'Component fast-uri 3.1.6 ships with the product.'), rec('R2', '10 of the 18 matches are in shipped packages.')]
 

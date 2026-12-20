@@ -71,7 +71,7 @@ def records(m, d, questions, answers):
     def ships(name, version):
         if shipped is None:
             return 'ship status unknown'
-        return 'shipped with the product' if f'{name}@{version}' in shipped else 'development only, not shipped'
+        return 'shipped with the product' if f'{name}@{version}' in shipped else 'development only, not in the product'
 
     kev = {v['cveID'] for v in d['kev'].get('vulnerabilities', [])}
     kev_version = d['kev'].get('catalogVersion', 'unknown')
