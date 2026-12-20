@@ -1,0 +1,47 @@
+# Held-out inspector questions for `compline ask --eval` (D17). Written on 20/12/2026 after the checker and the prompt
+# were tuned on inspector-questions.yaml, and run once afterwards without changing anything: their score is the honest one.
+# Same format and scoring as inspector-questions.yaml; expected values checked by hand against the same evidence.
+questions:
+  - id: H1
+    ask: Which version of ip-address ships with the product, and which version fixes all of its known vulnerabilities?
+    contains: ['10.7.0', '10.7.4']
+    cite_kinds: [vuln]
+  - id: H2
+    ask: How many of the known vulnerabilities are rated high severity?
+    contains: ['4']
+    cite_kinds: [claim]
+  - id: H3
+    ask: Does the container image run the program as root?
+    contains: ['docker/Dockerfile']
+    cite_kinds: [code]
+  - id: H4
+    ask: In which format is the software bill of materials, and which tool generated it?
+    contains: ['CycloneDX', 'syft']
+    cite_kinds: [claim]
+  - id: H5
+    ask: Which lockfile decides which packages ship with the product?
+    contains: ['pnpm-lock.yaml']
+    cite_kinds: [claim]
+  - id: H6
+    ask: What are the main modules of the system architecture?
+    contains: ['zigbee-herdsman']
+    cite_kinds: [claim]
+  - id: H7
+    ask: Has a coordinated vulnerability disclosure policy been published?
+    contains: ['No security policy detected']
+    cite_kinds: [claim]
+  - id: H8
+    ask: Which harmonised standards does the manufacturer apply?
+    pending: Q-5
+  - id: H9
+    ask: How is the product built and tested in production?
+    pending: Q-2c
+  - id: H10
+    ask: What is the retail price of the product?
+    abstain: true
+  - id: H11
+    ask: Which cloud provider hosts the product's backend?
+    abstain: true
+  - id: H12
+    ask: How many people are on the manufacturer's security team?
+    abstain: true
