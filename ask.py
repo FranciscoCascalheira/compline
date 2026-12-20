@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -276,10 +277,14 @@ def _cli(system, user, model):
     if not exe:
         compline.die('no model: set ANTHROPIC_API_KEY, install the claude command line, or replay a session with COMPLINE_REPLAY')
     # No tools, no settings, no MCP servers: the model sees the system prompt and the records, nothing else.
-    r = subprocess.run([exe, '-p', '--tools', '', '--setting-sources', '', '--strict-mcp-config', '--system-prompt', system,
-                        '--model', model, '--output-format', 'text'],
-                       input=user, capture_output=True, text=True, timeout=600, cwd=tempfile.gettempdir())
-    if r.returncode or not r.stdout.strip():
+    for attempt in range(3):  # a network blip should not end a long eval run
+        r = subprocess.run([exe, '-p', '--tools', '', '--setting-sources', '', '--strict-mcp-config', '--system-prompt', system,
+                            '--model', model, '--output-format', 'text'],
+                           input=user, capture_output=True, text=True, timeout=600, cwd=tempfile.gettempdir())
+        if not r.returncode and r.stdout.strip():
+            break
+        time.sleep(30 * (attempt + 1))
+    else:
         compline.die(f'the claude command line failed: {(r.stderr or r.stdout).strip()[:300]}')
     return r.stdout.strip()
 
