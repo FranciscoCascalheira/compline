@@ -1,5 +1,7 @@
-# Held-out inspector questions for `compline ask --eval` (D17). Written on 20/12/2026 after the checker and the prompt
-# were tuned on inspector-questions.yaml, and run once afterwards without changing anything: their score is the honest one.
+# Second set of inspector questions for `compline ask --eval` (D17). Written on 20/12/2026 after a first round of tuning on
+# inspector-questions.yaml. Not a clean held-out set: two small changes to the record text came before the first recorded
+# evaluation (7466d9d, 35 of 36), and changes to the checker and to retrieval before the published one (c44bf76,
+# 36 of 36).
 # Same format and scoring as inspector-questions.yaml; expected values checked by hand against the same evidence.
 questions:
   - id: H1

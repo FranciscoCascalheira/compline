@@ -2,7 +2,7 @@
 
 A language model is a non-deterministic function. `compline ask` does not try to make it deterministic; it puts deterministic checks around it and tests those checks the way any function is tested, then measures the model itself on questions whose right answer is known. Each row below names a guarantee, the code that enforces it, the unit test that fails if that code breaks, and the measurement that shows the model behaving within it.
 
-Unit tests run offline in `test_ask.py` (`python3 -m unittest`). Measurements are in `demo/ask-eval.md` (questions used while tuning), `demo/ask-eval-holdout.md` (questions written after tuning) and `demo/ask-eval-pokes.md` (evidence changed before asking), scored by `ask.score`, never by a model.
+Unit tests run offline in `test_ask.py` (`python3 -m unittest`). Measurements are in `demo/ask-eval.md` (questions used while tuning), `demo/ask-eval-holdout.md` (questions written after a first round of tuning; the README says what changed before each run) and `demo/ask-eval-pokes.md` (evidence changed before asking), scored by `ask.score`, never by a model.
 
 | # | Guarantee | Enforced by | Unit tests | Measured by |
 | --- | --- | --- | --- | --- |
