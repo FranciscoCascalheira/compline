@@ -114,8 +114,15 @@ class Check(unittest.TestCase):
 
     def test_an_uncited_sentence_hidden_by_markdown_or_a_quote_is_still_refused(self):
         for bad in ('**fast-uri ships.** It is in shipped packages [R1].', 'The page says "fast-uri ships." It is listed [R1].',
-                    'Shipped components\nfast-uri 3.1.6 ships with the product [R1].'):
+                    'Shipped components\nfast-uri 3.1.6 ships with the product [R1].',
+                    'The maintainers patch fast. `fast-uri` 3.1.6 ships with the product [R1].',
+                    '*The maintainers patch fast.* fast-uri ships with the product [R1].'):
             self.assertTrue(any('cites no record' in p for p in ask.check(bad, self.shown)), bad)
+
+    def test_a_full_stop_inside_code_or_an_abbreviation_does_not_end_the_sentence(self):
+        for good in ('The workflow interpolates `${{ ... }}` directly into a shell step [R1].', 'CI runs `go test ./...` on every push [R1].',
+                     'The Dockerfile has `COPY . .` as a layer [R1].', 'Some packages ship, e.g. `fast-uri` [R1].'):
+            self.assertEqual(ask.check(good, self.shown), [], good)
 
     def test_review_probes(self):
         self.assertTrue(ask.check('fast-uri 3.1.6 ships with the product [R1]. it is maintained upstream.', self.shown))

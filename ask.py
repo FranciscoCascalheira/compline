@@ -185,7 +185,8 @@ CITE = re.compile(r'\[(R\d+(?:\s*[,;]?\s*R\d+)*)\]')
 
 def sentences(text):
     text = re.sub(r'\*\*|__', '', text.strip())  # bold must not glue an uncited sentence to a cited one
-    return [s.strip() for s in re.split(r'\s*\n\s*|(?<=[.!?])["\'”’)]*\s+(?=[A-Za-z0-9"“(\[])', text) if s.strip()]
+    # a sentence may open with inline code or italics, and close inside italics; the full stop of e.g. and i.e. ends nothing
+    return [s.strip() for s in re.split(r'\s*\n\s*|(?<=[.!?])(?<!e\.g\.)(?<!i\.e\.)["\'”’)*_]*\s+(?=[\w"“(\[`*])', text) if s.strip()]
 
 
 def mentions(haystack, term):
